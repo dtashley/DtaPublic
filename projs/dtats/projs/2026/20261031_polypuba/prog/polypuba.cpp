@@ -101,6 +101,18 @@ void command_translate(std::ostream& in_output_stream, const LgBufUint8& file_bu
    if (lex_success)
    {
       parse_success = cf.Parse(file_buffer, cust_lexer, parse_err_list);
+
+      if (parse_success)
+      {
+         in_output_stream << "Parse of configuration file was successful." << std::endl;
+         LgCppCm_FioHlineStream(in_output_stream);
+      }
+      else
+      {
+         in_output_stream << "Parse of configuration file has failed." << std::endl;
+         LgCppCm_FioHlineStream(in_output_stream);
+         parse_err_list.EmitListToStreamText(in_output_stream, "Configuration file lexical analysis warning/error list:");
+      }
    }
 }
 

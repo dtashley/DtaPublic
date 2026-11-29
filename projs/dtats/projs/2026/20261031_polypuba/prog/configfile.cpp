@@ -326,7 +326,8 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
 
             if (cur_token_idx >= n_tokens)
             {
-               //Ran out of tokens.  Not good.
+               //Ran out of tokens.
+               //std::cout << cur_token.linenum << std::endl;
                out_parse_warn_n_errs.AppendFull(
                                                   in_buf,
                                                   "",
@@ -354,14 +355,15 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
                                                   in_buf,
                                                   "",
                                                   "",
-                                                  0,
-                                                  0,
-                                                  0,
+                                                  cur_token.charnum,
+                                                  cur_token.linenum,
+                                                  cur_token.columnnum,
                                                   LgCppDdErrlistCdASeverity::High,
                                                   "",
                                                   "",
-                                                  "Unable to progress."
+                                                  "Unable to progress in state PsInit. First token is not '{'."
                                                );
+               error_exit_flag = true;
             }
             break;
          case PsDictEntered:
@@ -383,6 +385,11 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
             completion_exit_flag = true;
             break;
       }
+   }
+
+   if (error_exit_flag)
+   {
+      rv_success = false;
    }
 
    //Assign the pass-by-reference value.
