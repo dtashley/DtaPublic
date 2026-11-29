@@ -42,11 +42,74 @@
 #include "lg_cpp_dd_parse_lex_cust_a.hpp"
 
 
-//For simplicity, the configuration file is parsed into a one-dimensional array of
-//records.  It is single-purpose, and inelegant.  There is a maximum depth to
-//the scheme, set at compile time.  Essentially, each record is a leaf node,
-//and includes information about all of the parents.  The top-level parent
-//is a dictionary.
+/*!
+ * \brief                                Appends an error, without file information or location information,
+ *                                       with high severity, with a description, to a list of warnings and
+ *                                       errors. The purpose of this function is to de-bulk code by eliminating
+ *                                       repeated long parameter lists.
+ *
+ * \param[in]     in_desc                The textual description of the error.
+ * \param[in,out] out_parse_warn_n_errs  The list of warnings and errors to append to.
+ *
+ * \reentrancyandthreadsafety            Not evaluated.
+ *
+ * \errorsandexceptions                  Errors or exceptions due to out of memory are possible.
+ */
+static void PushRptMsgHighSevNoFNoLocInfo(const std::string &in_desc, LgCppDdErrlistCdA& out_parse_warn_n_errs)
+{
+   LgBufUint8 unused;
+      //Not used here, as there is no location information.
+
+   //Append the error.
+   out_parse_warn_n_errs.AppendFull(
+                                      unused,
+                                      "",
+                                      "",
+                                      0,
+                                      0,
+                                      0,
+                                      LgCppDdErrlistCdASeverity::High,
+                                      "",
+                                      "",
+                                      in_desc
+                                   );
+}
+
+/*!
+ * \brief                                Appends an error, without file name and file path information, with
+ *                                       location information, with high severity, with a description, to a
+ *                                       list of warnings and errors. The purpose of this function is to de-bulk
+ *                                       code by eliminating repeated long parameter lists.
+ *
+ * \param[in]     in_desc                The textual description of the error.
+ * \param[in]     in_buf                 The file buffer containing the file being parsed.
+ * \param[in]     in_token               The token responsible for the error.
+ * \param[in,out] out_parse_warn_n_errs  The list of warnings and errors to append to.
+ *
+ * \reentrancyandthreadsafety            Not evaluated.
+ *
+ * \errorsandexceptions                  Errors or exceptions due to out of memory are possible.
+ */
+static void PushRptMsgHighSevNoLocInfo(const std::string &in_desc,
+                                       const LgBufUint8 &in_buf,
+                                       const tLgCppDdParseLexCustAStruct &in_token,
+                                       LgCppDdErrlistCdA& out_parse_warn_n_errs)
+{
+   //Append the error.
+   out_parse_warn_n_errs.AppendFull(
+                                      in_buf,
+                                      "",
+                                      "",
+                                      in_token.charnum,
+                                      in_token.linenum,
+                                      in_token.columnnum,
+                                      LgCppDdErrlistCdASeverity::High,
+                                      "",
+                                      "",
+                                      in_desc
+                                   );
+}
+
 
 /*!
  * \brief                       Default constructor.  Constructs a new object.
@@ -328,18 +391,7 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
             {
                //Ran out of tokens.
                //std::cout << cur_token.linenum << std::endl;
-               out_parse_warn_n_errs.AppendFull(
-                                                  in_buf,
-                                                  "",
-                                                  "",
-                                                  0,
-                                                  0,
-                                                  0,
-                                                  LgCppDdErrlistCdASeverity::High,
-                                                  "",
-                                                  "",
-                                                  "Prematurely exhausted tokens."
-                                               );
+               PushRptMsgHighSevNoFNoLocInfo("Prematurely exhausted tokens.", out_parse_warn_n_errs);
                error_exit_flag = true;
             }
             else if (cur_token.tokentype == LgCppDdParseCustLexATokenType::BraceLeft)
@@ -351,18 +403,12 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
             else
             {
                //In this state, there is only one type of token to progress.  It was not found.
-               out_parse_warn_n_errs.AppendFull(
-                                                  in_buf,
-                                                  "",
-                                                  "",
-                                                  cur_token.charnum,
-                                                  cur_token.linenum,
-                                                  cur_token.columnnum,
-                                                  LgCppDdErrlistCdASeverity::High,
-                                                  "",
-                                                  "",
-                                                  "Unable to progress in state PsInit. First token is not '{'."
-                                               );
+               PushRptMsgHighSevNoLocInfo(
+                                            "Unable to progress in state PsInit. First token is not '{'.",
+                                            in_buf,
+                                            cur_token,
+                                            out_parse_warn_n_errs
+                                         );
                error_exit_flag = true;
             }
             break;
