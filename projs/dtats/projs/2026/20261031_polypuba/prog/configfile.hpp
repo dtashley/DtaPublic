@@ -155,9 +155,12 @@ public:
    size_t Nelem(void) const noexcept;
    size_t Nmarked(void) const noexcept;
    void GetRecByIdx(size_t in_el, tConfigFileObjRecord &out_rec) const noexcept;
-   void EmitListToStreamText(std::ostream& in_output_stream, const std::string in_title = "", int in_require_marked_or_unmarked = 0);
+   void EmitListToStreamText(std::ostream& in_output_stream, const std::string in_title = "", int in_require_marked_or_unmarked = 0, bool in_emit_trailing_hline = true);
 };
 
+extern void ConfigFileNestingLevelRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileNestingLevelRecord& in_rec, const std::string in_title = "", bool in_emit_trailing_hline = true);
+extern void ConfigFileValueRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileValueRecord& in_rec, const std::string in_title =  "", bool in_emit_trailing_hline = true);
+extern void ConfigFileObjRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileObjRecord& in_rec, const std::string in_title = "", bool in_emit_trailing_hline = true);
 extern void ConfigFileValueType_EnumToString(const ConfigFileValueType in_type, std::string& out_str);
 extern void ConfigFileNestLevelEnclosureType_EnumToString(const ConfigFileNestLevelEnclosureType in_type, std::string& out_str);
 

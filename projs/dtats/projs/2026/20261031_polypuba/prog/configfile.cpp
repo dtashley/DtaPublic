@@ -34,6 +34,7 @@
 //--------------------------------------------------------------------------------------------------
 #define MODULE_CONFIGFILE_CPP
 
+#include <format>
 #include <iostream>
 
 #include "configfile.hpp"
@@ -905,6 +906,114 @@ void ConfigFile::GetRecByIdx(size_t in_el, tConfigFileObjRecord& out_rec) const 
    }
 }
 
+
+/*!
+ * \brief Emits a tConfigFileNestingLevelRecord's fields to a stream, in a text format suitable for
+ *        console-mode output.
+ *
+ * \param[in]     in_output_stream               The stream on which to output.
+ * \param[in]     in_rec                         The record to emit.
+ * \param[in]     in_title                       The title to use.  If the empty string is passed, no title will be
+ *                                               printed.
+ * \param[in]     in_emit_trailing_hline         true if a trailing horizontal line should be printed, or false
+ *                                               otherwise.
+ * \reentrancyandthreadsafety    Not evaluated.
+ *
+ * \errorsandexceptions          Out of memory is a possible exception.
+ */
+void ConfigFileNestingLevelRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileNestingLevelRecord& in_rec, const std::string in_title, bool in_emit_trailing_hline)
+{
+   std::string print_formatting_string;
+
+   //If there is a title, print it.
+   if (in_title.size())
+   {
+      in_output_stream << in_title << std::endl;
+   }
+
+   //Enclosure type.
+   ConfigFileNestLevelEnclosureType_EnumToString(in_rec.enclosure_type, print_formatting_string);
+   in_output_stream << "enclosure_type: " << print_formatting_string;
+   
+   //Enclosure name.
+   in_output_stream << ", enclosure_name: \"" << in_rec.enclosure_name << "\"";
+
+   //Enclosure array subscript.
+   in_output_stream << ", enclosure_array_subscript: " << in_rec.enclosure_array_subscript;
+
+   //End of line.
+   in_output_stream << std::endl;
+
+   //Emit the horizontal line, if requested.
+   if (in_emit_trailing_hline)
+      LgCppCm_FioHlineStream(in_output_stream);
+}
+
+
+/*!
+ * \brief Emits a tConfigFileValueRecord's fields to a stream, in a text format suitable for
+ *        console-mode output.
+ *
+ * \param[in]     in_output_stream               The stream on which to output.
+ * \param[in]     in_rec                         The record to emit.
+ * \param[in]     in_title                       The title to use.  If the empty string is passed, no title will be
+ *                                               printed.
+ * \param[in]     in_emit_trailing_hline         true if a trailing horizontal line should be printed, or false
+ *                                               otherwise.
+ * 
+ * \reentrancyandthreadsafety    Not evaluated.
+ *
+ * \errorsandexceptions          Out of memory is a possible exception.
+ */
+void ConfigFileValueRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileValueRecord &in_rec, const std::string in_title, bool in_emit_trailing_hline)
+{
+   std::string formatting_string;
+
+   if (in_title.size())
+   {
+      in_output_stream << in_title << std::endl;
+      LgCppCm_FioHlineStream(in_output_stream);
+   }
+
+   //Value type.
+   ConfigFileValueType_EnumToString(in_rec.val_type, formatting_string);
+   in_output_stream << "val_type: " << formatting_string;
+
+   //String representation of value.
+   in_output_stream << ", string_rep: " << in_rec.string_rep;
+
+   //Integer representation of value.
+   in_output_stream << ", int32_rep: " << in_rec.int32_rep;
+
+   //Newline
+   in_output_stream << std::endl;
+
+   //Emit the horizontal line, if requested.
+   if (in_emit_trailing_hline)
+      LgCppCm_FioHlineStream(in_output_stream);
+}
+
+
+/*!
+ * \brief Emits a tConfigFileObjRecord's fields to a stream, in a text format suitable for
+ *        console-mode output.
+ *
+ * \param[in]     in_output_stream               The stream on which to output.
+ * \param[in]     in_rec                         The record to emit.
+ * \param[in]     in_title                       The title to use.  If the empty string is passed, no title will be
+ *                                               printed.
+ * \param[in]     in_emit_trailing_hline         true if a trailing horizontal line should be printed, or false
+ *                                               otherwise.
+ * 
+ * \reentrancyandthreadsafety    Not evaluated.
+ *
+ * \errorsandexceptions          Out of memory is a possible exception.
+ */
+void ConfigFileObjRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileObjRecord& in_rec, const std::string in_title, bool in_emit_trailing_hline)
+{
+}
+
+
 /*!
  * \brief Emits an object's list of enclosure information and values to a specifed output stream, in a text suitable for
  *        console-mode output.
@@ -914,16 +1023,26 @@ void ConfigFile::GetRecByIdx(size_t in_el, tConfigFileObjRecord& out_rec) const 
  *                                               printed.
  * \param[in]     in_require_marked_or_unmarked  0 if all records should be printed, <0 if only unmarked records
  *                                               should be printed, >0 if only marked records should be printed.
+ * \param[in]     in_emit_trailing_hline         true if a trailing horizontal line should be printed, or false
+ *                                               otherwise.
+ *
  * \reentrancyandthreadsafety    Not evaluated.
  *
  * \errorsandexceptions          Out of memory is a possible exception.
  */
-void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream, const std::string in_title, int in_require_marked_or_unmarked)
+void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream, const std::string in_title, int in_require_marked_or_unmarked, bool in_emit_trailing_hline)
 {
    size_t n_in_list = 0;
       //Number of elements in the list.
    size_t n_to_print = 0;
       //Number of records to print.
+   size_t i;
+      //General iteration variable.
+   size_t rec_number_printed;
+      //The current record number, with respect to the selected set rather than the array index, being printed.
+   std::string print_staging_buffer;
+      //Buffer used to prepare strings for various formatted print operations.  Declared at outer scope to avoid
+      //constant reconstruction.
  
    //Figure out how many elements in the list.  This will be used later.
    n_in_list = m_nesting_and_value_recs.size();
@@ -955,154 +1074,59 @@ void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream, const std:
       LgCppCm_FioHlineStream(in_output_stream);
    }
 
-
    if (!n_to_print)
    {
       in_output_stream << "No enclosure-value records." << std::endl;
-      LgCppCm_FioHlineStream(in_output_stream);
    }
    else
    {
-      in_output_stream << "In Emit, n is: " << n_in_list << std::endl;
+      //in_output_stream << "In Emit, n is: " << n_in_list << std::endl;
 
-   }
-
-
-#if 0
-   size_t i, j;
-      //General iteration variables.
-
-
-
-   //Print the records.
-   if (!n_to_print)
-   {
-      in_output_stream << "No warning or error records." << std::endl;
-      LgCppCm_FioHlineStream(in_output_stream);
-   }
-   else
-   {
-      std::string token_str;
-
-      //std::cout << "else" << std::endl;
-
-      j = 1;
-      for (const auto& rec : m_errlist)
+      rec_number_printed = 1;
+      for (const auto& rec : m_nesting_and_value_recs)
       {
          for (i = 0; i < n_in_list; i++) //Use integer index for easier access to index.
          {
             if (  
                   (in_require_marked_or_unmarked == 0)
                   ||
-                  ((in_require_marked_or_unmarked < 0) && (!m_errlist[i].marked))
+                  ((in_require_marked_or_unmarked < 0) && (!m_nesting_and_value_recs[i].marked))
                   ||
-                  ((in_require_marked_or_unmarked > 0) && (m_errlist[i].marked))
+                  ((in_require_marked_or_unmarked > 0) && (m_nesting_and_value_recs[i].marked))
                )
             {
                //Record number.
-               in_output_stream << "record: " << j << "/" << n_to_print << ", index: [" << i << "],";
+               in_output_stream << "record: " << rec_number_printed << "/" << n_to_print << ", index: [" << i << "],";
 
-               //Token type.
-               LgCppDdErrlistCdA_WeTypeToString(m_errlist[i].warn_err_severity, token_str);
-               in_output_stream << " warn_err_severity: " << token_str << std::endl;
+               //n_nesting_level_records.
+               in_output_stream << " n_nesting_level_records: " << m_nesting_and_value_recs[i].n_nesting_level_records << std::endl;
 
-               //File path.
-               in_output_stream << "filepath: ";
-               if (m_errlist[i].filepath.size() == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << "\"" << m_errlist[i].filepath << "\"";
- 
-               //File name.
-               in_output_stream << ", filename: ";
-               if (m_errlist[i].filename.size() == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << "\"" << m_errlist[i].filename << "\"";
-               in_output_stream << std::endl;
-
-               //warn_err_charnum.
-               in_output_stream << "charnum: ";
-               if (m_errlist[i].warn_err_charnum == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << m_errlist[i].warn_err_charnum;
-
-               //warn_err_linenum.
-               in_output_stream << ", linenum: ";
-               if (m_errlist[i].warn_err_linenum == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << m_errlist[i].warn_err_linenum;
-
-               //warn_err_columnnum.
-               in_output_stream << ", columnnum: ";
-               if (m_errlist[i].warn_err_columnnum == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << m_errlist[i].warn_err_columnnum;
-               in_output_stream << std::endl;
-
-               //warn_err_id.
-               in_output_stream << "warn_err_id: ";
-               if (m_errlist[i].warn_err_id.size() == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << "\"" << m_errlist[i].warn_err_id << "\"";
-
-               //warn_err_desc.
-               in_output_stream << ", warn_err_desc: ";
-               if (m_errlist[i].warn_err_desc.size() == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << "\"" << m_errlist[i].warn_err_desc << "\"";
-               in_output_stream << std::endl;
-
-               //warn_err_instance_desc.
-               in_output_stream << "warn_err_instance_desc: ";
-               if (m_errlist[i].warn_err_instance_desc.size() == 0)
-                  in_output_stream << "N/A";
-               else
-                  in_output_stream << "\"" << m_errlist[i].warn_err_instance_desc << "\"";
-               in_output_stream << std::endl;
-
-               //buffer_context_used.
-               in_output_stream << "buffer_context_used: ";
-               in_output_stream << m_errlist[i].buffer_context_used;
-
-               //buffer_context_excerpt
+               //Nesting level records.
+               for (size_t nl_rec_idx = 0; nl_rec_idx < MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX; nl_rec_idx++)
                {
-                  size_t k;
-
-                  in_output_stream << ", buffer_context_excerpt: \"";
-                  for (k = 0; k < m_errlist[i].buffer_context_used; k++)
-                  {
-                     in_output_stream << m_errlist[i].buffer_context_excerpt[k];
-                  }
+                  print_staging_buffer = std::format("nesting level record [{}] ({} of {})", nl_rec_idx, nl_rec_idx+1, MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX);
+                  ConfigFileNestingLevelRecord_EmitToStreamText(in_output_stream,
+                                                                m_nesting_and_value_recs[i].paths[nl_rec_idx],
+                                                                print_staging_buffer,
+                                                                false);
                }
-               in_output_stream << "\"" << std::endl;
 
-               //buffer_context_caret_pt.
-               in_output_stream << "buffer_context_caret_pt: ";
-               in_output_stream << m_errlist[i].buffer_context_caret_pt;
-
-               //content_warning.
-               in_output_stream << ", content_warning: ";
-               in_output_stream << m_errlist[i].content_warning;
-
-               //marked.
-               in_output_stream << ", marked: ";
-               in_output_stream << m_errlist[i].marked;
-               in_output_stream << std::endl;
-
-               LgCppCm_FioHlineStream(in_output_stream);
+               //Value record.
+               ConfigFileValueRecord_EmitToStreamText(in_output_stream,
+                                                      m_nesting_and_value_recs[i].value,
+                                                      "",
+                                                      false);
             }
 
-            j++;
+            rec_number_printed++;
          }
       }
+     
    }
-#endif
+
+   //Emit the horizontal line, if requested.
+   if (in_emit_trailing_hline)
+      LgCppCm_FioHlineStream(in_output_stream);
 }
 
 

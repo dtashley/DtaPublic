@@ -106,7 +106,7 @@ void command_translate(std::ostream& in_output_stream, const LgBufUint8& file_bu
       {
          in_output_stream << "Parse of configuration file was successful." << std::endl;
          LgCppCm_FioHlineStream(in_output_stream);
-         cf.EmitListToStreamText(std::cout, "Elements");
+         cf.EmitListToStreamText(std::cout, "List of enclosures and values from parsing configuration file:");
       }
       else
       {
