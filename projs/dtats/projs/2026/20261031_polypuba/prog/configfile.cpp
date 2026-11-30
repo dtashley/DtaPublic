@@ -38,6 +38,7 @@
 
 #include "configfile.hpp"
 
+#include "lg_cpp_cm_fio.hpp"
 #include "lg_cpp_dd_parse_rdp_buf_uint8.hpp"
 #include "lg_cpp_dd_parse_lex_cust_a.hpp"
 
@@ -144,7 +145,7 @@ ConfigFile::~ConfigFile() noexcept
  */
 void ConfigFile::MarkAll(void) noexcept
 {
-   for (auto& element : m_value_recs)
+   for (auto& element : m_nesting_and_value_recs)
    {
       element.marked = true;
    }
@@ -160,7 +161,7 @@ void ConfigFile::MarkAll(void) noexcept
  */
 void ConfigFile::UnmarkAll(void) noexcept
 {
-   for (auto& element : m_value_recs)
+   for (auto& element : m_nesting_and_value_recs)
    {
       element.marked = false;
    }
@@ -179,9 +180,9 @@ void ConfigFile::UnmarkAll(void) noexcept
  */
 void ConfigFile::MarkOne(size_t in_el_to_mark) noexcept
 {
-   if (in_el_to_mark < m_value_recs.size())
+   if (in_el_to_mark < m_nesting_and_value_recs.size())
    {
-      m_value_recs.at(in_el_to_mark).marked = true;
+      m_nesting_and_value_recs.at(in_el_to_mark).marked = true;
    }
    else
    {
@@ -202,9 +203,9 @@ void ConfigFile::MarkOne(size_t in_el_to_mark) noexcept
  */
 void ConfigFile::UnmarkOne(size_t in_el_to_unmark) noexcept
 {
-   if (in_el_to_unmark < m_value_recs.size())
+   if (in_el_to_unmark < m_nesting_and_value_recs.size())
    {
-      m_value_recs.at(in_el_to_unmark).marked = false;
+      m_nesting_and_value_recs.at(in_el_to_unmark).marked = false;
    }
    else
    {
@@ -231,7 +232,7 @@ void ConfigFile::MarkRange(size_t in_el_0, size_t in_el_n_plus_one) noexcept
    size_t nelem;
    size_t i;
 
-   nelem = m_value_recs.size();
+   nelem = m_nesting_and_value_recs.size();
 
    if (in_el_0 < nelem)  //Can't proceed if starting element is too large.
    {
@@ -243,7 +244,7 @@ void ConfigFile::MarkRange(size_t in_el_0, size_t in_el_n_plus_one) noexcept
       //Mark the range.
       for (i = in_el_0; i < in_el_n_plus_one; i++)
       {
-         m_value_recs.at(i).marked = true;
+         m_nesting_and_value_recs.at(i).marked = true;
       }
    }
 }
@@ -267,7 +268,7 @@ void ConfigFile::UnmarkRange(size_t in_el_0, size_t in_el_n_plus_one) noexcept
     size_t nelem;
     size_t i;
 
-    nelem = m_value_recs.size();
+    nelem = m_nesting_and_value_recs.size();
 
     if (in_el_0 < nelem)  //Can't proceed if starting element is too large.
     {
@@ -279,7 +280,7 @@ void ConfigFile::UnmarkRange(size_t in_el_0, size_t in_el_n_plus_one) noexcept
         //Mark the range.
         for (i = in_el_0; i < in_el_n_plus_one; i++)
         {
-           m_value_recs.at(i).marked = false;
+           m_nesting_and_value_recs.at(i).marked = false;
         }
     }
 }
@@ -301,9 +302,9 @@ bool ConfigFile::IsMarked(size_t in_el) const noexcept
 {
     bool rv;
 
-    if (in_el < m_value_recs.size())
+    if (in_el < m_nesting_and_value_recs.size())
     {
-        rv = m_value_recs.at(in_el).marked;
+        rv = m_nesting_and_value_recs.at(in_el).marked;
     }
     else
     {
@@ -347,15 +348,28 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
       //Return value, true means success.
    enum 
    {
-      PsInit,
-         //Initial state, waiting for dictionary entry.
-      PsDictEntered,
-         //A dictionary was entered.
-      PsNameParsed,
-         //The name of a name:value pair has been parsed.
+      PsLeftBraceRequired,
+         //Initial state, and waiting for dictionary entry.  The only valid token
+         //is an opening brace.
+      PsIdentifierRequired,
+         //A dictionary was entered.  The only valid token is an identifier representing
+         //the first dictionary key name.
+      PsColonRequired,
+         //An identifier has been parsed representing the dictionary key name.  The only
+         //valid token is a colon (':').
       PsColonParsed,
          //The colon of name:value pair has been parsed.
-   } parse_state = PsInit;
+      PsSimpleValueParsed,
+         //A simple value (integer, integer blob, quote string) was found after a colon.
+         //This completes a key:value pair.
+      PsCommaAfterSimpleValueParsed,
+         //A comma was found after a simple value.  This indicates that the previous was
+         //a key:value pair.
+      PsOpenBracketAfterColonParsed,
+         //A comma was found after a simple value.  This indicates that the previous was
+         //a key:value pair.
+
+   } parse_state = PsLeftBraceRequired;
                      //The major state of the parsing state machine.
    bool completion_exit_flag = false;
       //Set to true if there is a normal completion and the while() loop should
@@ -370,6 +384,11 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
       //The token currently being examined.
    size_t n_tokens = 0;
       //Number of tokens.
+   std::string most_recent_key_name;
+      //The name of the most recently parsed key.  Set to empty string when not relevant.
+   tConfigFileObjRecord enclosure_n_value_record;
+      //The set of enclosing keys, dictionaries, arrays, or array subscripts, and the value.
+      //This is a staging area for what will be stacked into the object.
 
    if (debug)
       std::cout << "ConfigFile::Parse() entry." << std::endl;
@@ -383,14 +402,13 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
 
       switch (parse_state)
       {
-         case PsInit:
+         case PsLeftBraceRequired:
             if (debug)
-               std::cout << "ConfigFile::Parse(), in state PsInit." << std::endl;
+               std::cout << "ConfigFile::Parse(), in state PsLeftBraceRequired." << std::endl;
 
             if (cur_token_idx >= n_tokens)
             {
                //Ran out of tokens.
-               //std::cout << cur_token.linenum << std::endl;
                PushRptMsgHighSevNoFNoLocInfo("Prematurely exhausted tokens.", out_parse_warn_n_errs);
                error_exit_flag = true;
             }
@@ -398,13 +416,13 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
             {
                //Token as expected.
                cur_token_idx++;
-               parse_state = PsDictEntered;
+               parse_state = PsIdentifierRequired;
             }
             else
             {
                //In this state, there is only one type of token to progress.  It was not found.
                PushRptMsgHighSevNoLocInfo(
-                                            "Unable to progress in state PsInit. First token is not '{'.",
+                                            "Unable to progress in state PsLeftBraceRequired. Token '{' required.",
                                             in_buf,
                                             cur_token,
                                             out_parse_warn_n_errs
@@ -412,19 +430,170 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
                error_exit_flag = true;
             }
             break;
-         case PsDictEntered:
+         case PsIdentifierRequired:
             if (debug)
-               std::cout << "ConfigFile::Parse(), in state PsDictEntered." << std::endl;
-            completion_exit_flag = true;
+               std::cout << "ConfigFile::Parse(), in state PsIdentifierRequired." << std::endl;
+
+            if (cur_token_idx >= n_tokens)
+            {
+               //Ran out of tokens.
+               PushRptMsgHighSevNoFNoLocInfo("Prematurely exhausted tokens.", out_parse_warn_n_errs);
+               error_exit_flag = true;
+            }
+            else if (cur_token.tokentype == LgCppDdParseCustLexATokenType::Identifier)
+            {
+               //Token as expected.
+               most_recent_key_name = cur_token.tokentext;  //Save the name.
+               cur_token_idx++;
+               parse_state = PsColonRequired;
+            }
+            else
+            {
+               //In this state, there is only one type of token to progress.  It was not found.
+               PushRptMsgHighSevNoLocInfo(
+                                            "Unable to progress in state PsIdentifierRequired. Identifier required.",
+                                            in_buf,
+                                            cur_token,
+                                            out_parse_warn_n_errs
+                                         );
+               error_exit_flag = true;
+            }
             break;
-         case PsNameParsed:
+         case PsColonRequired:
             if (debug)
-               std::cout << "ConfigFile::Parse(), in state PsNameParsed." << std::endl;
-            completion_exit_flag = true;
+               std::cout << "ConfigFile::Parse(), in state PsColonRequired." << std::endl;
+
+            if (cur_token_idx >= n_tokens)
+            {
+               //Ran out of tokens.
+               PushRptMsgHighSevNoFNoLocInfo("Prematurely exhausted tokens.", out_parse_warn_n_errs);
+               error_exit_flag = true;
+            }
+            else if (cur_token.tokentype == LgCppDdParseCustLexATokenType::Colon)
+            {
+               //Token as expected.
+               cur_token_idx++;
+               parse_state = PsColonParsed;
+            }
+            else
+            {
+               //In this state, there is only one type of token to progress.  It was not found.
+               PushRptMsgHighSevNoLocInfo(
+                                            "Unable to progress in state PsIdentifierRequired. Identifier required.",
+                                            in_buf,
+                                            cur_token,
+                                            out_parse_warn_n_errs
+                                         );
+               error_exit_flag = true;
+            }
             break;
          case PsColonParsed:
             if (debug)
                std::cout << "ConfigFile::Parse(), in state PsColonParsed." << std::endl;
+
+            if (cur_token_idx >= n_tokens)
+            {
+               //Ran out of tokens.
+               PushRptMsgHighSevNoFNoLocInfo("Prematurely exhausted tokens.", out_parse_warn_n_errs);
+               error_exit_flag = true;
+            }
+            else if (
+                       (cur_token.tokentype == LgCppDdParseCustLexATokenType::Identifier)
+                       ||
+                       (cur_token.tokentype == LgCppDdParseCustLexATokenType::DoubleQuotedString)
+                       ||
+                       (cur_token.tokentype == LgCppDdParseCustLexATokenType::IntSigned32)
+                       ||
+                       (cur_token.tokentype == LgCppDdParseCustLexATokenType::IntegerBlob)
+                       ||
+                       (cur_token.tokentype == LgCppDdParseCustLexATokenType::Blob)
+                    )
+            {
+               //This is part of a key-value pair.  Stack the key into the path hierarchy, if there
+               //is room.
+               if (enclosure_n_value_record.n_nesting_level_records < MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX)
+               {
+                  //Room exists.  Stack in the key.
+                  enclosure_n_value_record.paths[enclosure_n_value_record.n_nesting_level_records].enclosure_type
+                     = ConfigFileNestLevelEnclosureType::KeyName;
+
+                  //In this case, because it is a key:value pair (rather than an array), the subscript is always 0.
+                  enclosure_n_value_record.paths[enclosure_n_value_record.n_nesting_level_records].enclosure_array_subscript = 0;
+
+                  //The key name was parsed a couple tokens earlier.
+                  enclosure_n_value_record.paths[enclosure_n_value_record.n_nesting_level_records].enclosure_name = most_recent_key_name;
+
+                  //There is now one more path element.
+                  enclosure_n_value_record.n_nesting_level_records++;
+
+                  //We no longer want the key name hanging around.
+                  most_recent_key_name = "";
+
+                  //Assign the value type.
+                  if (cur_token.tokentype == LgCppDdParseCustLexATokenType::IntSigned32)
+                     enclosure_n_value_record.value.val_type = ConfigFileValueType::Int32;
+                  else if (cur_token.tokentype == LgCppDdParseCustLexATokenType::IntegerBlob)
+                     enclosure_n_value_record.value.val_type = ConfigFileValueType::IntBlob;
+                  else
+                     enclosure_n_value_record.value.val_type = ConfigFileValueType::String;
+
+                  //Assign the string representation.  This always comes directly from the token.
+                  enclosure_n_value_record.value.string_rep = cur_token.tokentext;
+
+                  //Assign the int32 representation.  This is only meaningful if the token
+                  //was parsed as a 32-bit integer.
+                  if (cur_token.tokentype == LgCppDdParseCustLexATokenType::IntSigned32)
+                     enclosure_n_value_record.value.int32_rep = cur_token.i32;
+                  else
+                     enclosure_n_value_record.value.int32_rep = 0;
+
+                  //Marked is always false when creating.
+                  enclosure_n_value_record.marked = false;
+
+                  //Push the staging value into the object.
+                  m_nesting_and_value_recs.push_back(enclosure_n_value_record);
+
+                  //On to the next token.
+                  cur_token_idx++;
+                  parse_state = PsSimpleValueParsed;
+               }
+               else
+               {
+                  //There is no room for a new nesting level.
+                  PushRptMsgHighSevNoLocInfo(
+                                               "Configuration file dictionary and array maximum nesting level exceeded.",
+                                               in_buf,
+                                               cur_token,
+                                               out_parse_warn_n_errs
+                                            );
+
+                  error_exit_flag = true;
+               }
+            }
+            else
+            {
+               PushRptMsgHighSevNoLocInfo(
+                                            "Unable to progress in state PsColonParsed.",
+                                            in_buf,
+                                            cur_token,
+                                            out_parse_warn_n_errs
+                                         );
+               error_exit_flag = true;
+            }
+            break;
+         case PsSimpleValueParsed:
+            if (debug)
+               std::cout << "ConfigFile::Parse(), in state PsSimpleValueParsed." << std::endl;
+            completion_exit_flag = true;
+            break;
+         case PsCommaAfterSimpleValueParsed:
+            if (debug)
+               std::cout << "ConfigFile::Parse(), in state PsCommaAfterSimpleValueParsed." << std::endl;
+            completion_exit_flag = true;
+            break;
+         case PsOpenBracketAfterColonParsed:
+            if (debug)
+               std::cout << "ConfigFile::Parse(), in state PsOpenBracketAfterColonParsed." << std::endl;
             completion_exit_flag = true;
             break;
          default:
@@ -654,7 +823,7 @@ size_t ConfigFile::Nelem(void) const noexcept
 {
    size_t rv;
 
-   rv = m_value_recs.size();
+   rv = m_nesting_and_value_recs.size();
 
    return rv;
 }
@@ -673,7 +842,7 @@ size_t ConfigFile::Nmarked(void) const noexcept
 {
     size_t rv = 0;
 
-    for (const auto& element : m_value_recs)
+    for (const auto& element : m_nesting_and_value_recs)
     {
        if (element.marked)
           rv++;
@@ -701,10 +870,10 @@ void ConfigFile::GetRecByIdx(size_t in_el, tConfigFileObjRecord& out_rec) const 
 {
     size_t i;
 
-    if (in_el < m_value_recs.size())
+    if (in_el < m_nesting_and_value_recs.size())
    {
       //Grab a reference.
-      const auto& element = m_value_recs.at(in_el);
+      const auto& element = m_nesting_and_value_recs.at(in_el);
 
       //Copy to the caller's area.
       out_rec.marked                  = element.marked;
@@ -733,5 +902,279 @@ void ConfigFile::GetRecByIdx(size_t in_el, tConfigFileObjRecord& out_rec) const 
          // out_rec.paths[i].value_string = "";
          //out_rec.paths[i].value_int32  = 0;
       }
+   }
+}
+
+/*!
+ * \brief Emits an object's list of enclosure information and values to a specifed output stream, in a text suitable for
+ *        console-mode output.
+ *
+ * \param[in]     in_output_stream               The stream on which to output.
+ * \param[in]     in_title                       The title to use.  If the empty string is passed, no title will be
+ *                                               printed.
+ * \param[in]     in_require_marked_or_unmarked  0 if all records should be printed, <0 if only unmarked records
+ *                                               should be printed, >0 if only marked records should be printed.
+ * \reentrancyandthreadsafety    Not evaluated.
+ *
+ * \errorsandexceptions          Out of memory is a possible exception.
+ */
+void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream, const std::string in_title, int in_require_marked_or_unmarked)
+{
+   size_t n_in_list = 0;
+      //Number of elements in the list.
+   size_t n_to_print = 0;
+      //Number of records to print.
+ 
+   //Figure out how many elements in the list.  This will be used later.
+   n_in_list = m_nesting_and_value_recs.size();
+
+   //Count up the number of records to print.
+   if (in_require_marked_or_unmarked == 0)
+   {
+      n_to_print = n_in_list;
+   }
+   else
+   {
+      for (const auto& rec : m_nesting_and_value_recs)
+      {
+         if (
+               ((in_require_marked_or_unmarked < 0) && (!rec.marked))
+               ||
+               ((in_require_marked_or_unmarked > 0) && (rec.marked))
+            )
+         {
+            n_to_print++;
+         }
+      }
+   }
+
+   //If there is a title, print it.
+   if (in_title.size())
+   {
+      in_output_stream << in_title << std::endl;
+      LgCppCm_FioHlineStream(in_output_stream);
+   }
+
+
+   if (!n_to_print)
+   {
+      in_output_stream << "No enclosure-value records." << std::endl;
+      LgCppCm_FioHlineStream(in_output_stream);
+   }
+   else
+   {
+      in_output_stream << "In Emit, n is: " << n_in_list << std::endl;
+
+   }
+
+
+#if 0
+   size_t i, j;
+      //General iteration variables.
+
+
+
+   //Print the records.
+   if (!n_to_print)
+   {
+      in_output_stream << "No warning or error records." << std::endl;
+      LgCppCm_FioHlineStream(in_output_stream);
+   }
+   else
+   {
+      std::string token_str;
+
+      //std::cout << "else" << std::endl;
+
+      j = 1;
+      for (const auto& rec : m_errlist)
+      {
+         for (i = 0; i < n_in_list; i++) //Use integer index for easier access to index.
+         {
+            if (  
+                  (in_require_marked_or_unmarked == 0)
+                  ||
+                  ((in_require_marked_or_unmarked < 0) && (!m_errlist[i].marked))
+                  ||
+                  ((in_require_marked_or_unmarked > 0) && (m_errlist[i].marked))
+               )
+            {
+               //Record number.
+               in_output_stream << "record: " << j << "/" << n_to_print << ", index: [" << i << "],";
+
+               //Token type.
+               LgCppDdErrlistCdA_WeTypeToString(m_errlist[i].warn_err_severity, token_str);
+               in_output_stream << " warn_err_severity: " << token_str << std::endl;
+
+               //File path.
+               in_output_stream << "filepath: ";
+               if (m_errlist[i].filepath.size() == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << "\"" << m_errlist[i].filepath << "\"";
+ 
+               //File name.
+               in_output_stream << ", filename: ";
+               if (m_errlist[i].filename.size() == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << "\"" << m_errlist[i].filename << "\"";
+               in_output_stream << std::endl;
+
+               //warn_err_charnum.
+               in_output_stream << "charnum: ";
+               if (m_errlist[i].warn_err_charnum == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << m_errlist[i].warn_err_charnum;
+
+               //warn_err_linenum.
+               in_output_stream << ", linenum: ";
+               if (m_errlist[i].warn_err_linenum == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << m_errlist[i].warn_err_linenum;
+
+               //warn_err_columnnum.
+               in_output_stream << ", columnnum: ";
+               if (m_errlist[i].warn_err_columnnum == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << m_errlist[i].warn_err_columnnum;
+               in_output_stream << std::endl;
+
+               //warn_err_id.
+               in_output_stream << "warn_err_id: ";
+               if (m_errlist[i].warn_err_id.size() == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << "\"" << m_errlist[i].warn_err_id << "\"";
+
+               //warn_err_desc.
+               in_output_stream << ", warn_err_desc: ";
+               if (m_errlist[i].warn_err_desc.size() == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << "\"" << m_errlist[i].warn_err_desc << "\"";
+               in_output_stream << std::endl;
+
+               //warn_err_instance_desc.
+               in_output_stream << "warn_err_instance_desc: ";
+               if (m_errlist[i].warn_err_instance_desc.size() == 0)
+                  in_output_stream << "N/A";
+               else
+                  in_output_stream << "\"" << m_errlist[i].warn_err_instance_desc << "\"";
+               in_output_stream << std::endl;
+
+               //buffer_context_used.
+               in_output_stream << "buffer_context_used: ";
+               in_output_stream << m_errlist[i].buffer_context_used;
+
+               //buffer_context_excerpt
+               {
+                  size_t k;
+
+                  in_output_stream << ", buffer_context_excerpt: \"";
+                  for (k = 0; k < m_errlist[i].buffer_context_used; k++)
+                  {
+                     in_output_stream << m_errlist[i].buffer_context_excerpt[k];
+                  }
+               }
+               in_output_stream << "\"" << std::endl;
+
+               //buffer_context_caret_pt.
+               in_output_stream << "buffer_context_caret_pt: ";
+               in_output_stream << m_errlist[i].buffer_context_caret_pt;
+
+               //content_warning.
+               in_output_stream << ", content_warning: ";
+               in_output_stream << m_errlist[i].content_warning;
+
+               //marked.
+               in_output_stream << ", marked: ";
+               in_output_stream << m_errlist[i].marked;
+               in_output_stream << std::endl;
+
+               LgCppCm_FioHlineStream(in_output_stream);
+            }
+
+            j++;
+         }
+      }
+   }
+#endif
+}
+
+
+
+/*!
+ * \brief Maps from enumeration of type ConfigFileValueType to the text of the enumeration
+ *        constant.
+ *
+ * \param[in]     in_type                  The enumeration constant to retrive the associated string for.
+ * \param[out]    out_str                  The string associated with the enumeration constant, if "<illegal_value>"
+ *                                         if the value is not valid as a type of warning/error.
+ *
+ * \reentrancyandthreadsafety    Not evaluated.
+ *
+ * \errorsandexceptions          Out of memory is a possible exception.
+ */
+void ConfigFileValueType_EnumToString(const ConfigFileValueType in_type, std::string& out_str)
+{
+   switch (in_type)
+   {
+   case ConfigFileValueType::Undefined:
+      out_str = "Undefined";
+      break;
+   case ConfigFileValueType::Int32:
+      out_str = "Int32";
+      break;
+   case ConfigFileValueType::IntBlob:
+      out_str = "IntBlob";
+      break;
+   case ConfigFileValueType::String:
+      out_str = "String";
+      break;
+   default:
+      out_str = "<illegal_value>";
+      break;
+   }
+}
+
+
+/*!
+ * \brief Maps from enumeration of type ConfigFileNestLevelEnclosureType to the text of the enumeration
+ *        constant.
+ *
+ * \param[in]     in_type                  The enumeration constant to retrive the associated string for.
+ * \param[out]    out_str                  The string associated with the enumeration constant, if "<illegal_value>"
+ *                                         if the value is not valid as a type of warning/error.
+ *
+ * \reentrancyandthreadsafety    Not evaluated.
+ *
+ * \errorsandexceptions          Out of memory is a possible exception.
+ */
+void ConfigFileNestLevelEnclosureType_EnumToString(const ConfigFileNestLevelEnclosureType in_type, std::string& out_str)
+{
+   switch (in_type)
+   {
+   case ConfigFileNestLevelEnclosureType::Undefined:
+      out_str = "Undefined";
+      break;
+   case ConfigFileNestLevelEnclosureType::KeyName:
+      out_str = "KeyName";
+      break;
+   case ConfigFileNestLevelEnclosureType::DictionaryName:
+      out_str = "DictionaryName";
+      break;
+   case ConfigFileNestLevelEnclosureType::ArrayName:
+      out_str = "ArrayName";
+      break;
+   case ConfigFileNestLevelEnclosureType::ArraySubscript:
+      out_str = "ArraySubscript";
+      break;
+   default:
+      out_str = "<illegal_value>";
+      break;
    }
 }

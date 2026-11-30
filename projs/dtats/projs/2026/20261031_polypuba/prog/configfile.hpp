@@ -65,6 +65,29 @@ enum class ConfigFileNestLevelEnclosureType : unsigned
       //!< Not a valid value.  Defines the upper limit of the enumeration.
 };
 
+
+//! The types of values  file tokens are parsed, each recorded value is associated with
+//! enclosing named dictionaries, named arrays, and keys.  This is the enclosure type
+//! for a value.
+enum class ConfigFileValueType : unsigned
+{
+   Undefined,
+      //!< Unused or undefined.  This is the binary zero initialization value.
+   Int32,
+      //!< The source was a string that parses as a 32-bit signed integer.  This does not
+      //!< necessarily mean, based on context, that it should not be interpreted as a string.
+   IntBlob,
+      //!< The source was a string that parses as an integer with a larger magnitude than
+      //!< accommodated by a 32-bit signed integer.  This does not necessarily mean, based
+      //!< on context, that it should be not be interpreted as a string.
+   String,
+      //!< The source may have been a quoted string or an identifier.  In any case, it did
+      //!< not parse as an Int32 or IntBlob.
+   EnumLimit
+      //!< Not a valid value.  Defines the upper limit of the enumeration.
+};
+
+
 //!< The fundamental record representing a nesting level.
 struct ConfigFileNestingLevelRecord
 {
@@ -82,23 +105,27 @@ typedef struct ConfigFileNestingLevelRecord tConfigFileNestingLevelRecord;
 //!< The fundamental record representing a value.
 struct ConfigFileValueRecord
 {
-   tLgCppDdParseLexCustAStruct parse_token_record{};
-      //!< The parse token.
+   ConfigFileValueType val_type{};
+      //!< The type of value.
+   std::string string_rep;
+      //!< The string representation of the value.  This always exists.
+   int32_t int32_rep{};
+      //!< The 32-bit integer representation of the value, if it exists.
 };
 typedef struct ConfigFileValueRecord tConfigFileValueRecord;
 
 //!< The fundamental record representing a leaf node from the configuration file.
 struct ConfigFileObjRecord
 {
-    bool marked{};
-       //!< A boolean indicating whether the record is marked or not,
-       //!< true indicates marked.
     size_t n_nesting_level_records{};
       //!< The number of nesting level records that are used.
     tConfigFileNestingLevelRecord paths[MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX]{};
       //!< An array specifying the components to the leaf node.
     tConfigFileValueRecord value{};
       //!< The value.
+   bool marked{};
+      //!< A boolean indicating whether the record is marked or not,
+      //!< true indicates marked.
 };
 typedef struct ConfigFileObjRecord tConfigFileObjRecord;
 
@@ -112,7 +139,7 @@ private:
 #else
 public:
 #endif
-    std::vector<tConfigFileObjRecord> m_value_recs;
+    std::vector<tConfigFileObjRecord> m_nesting_and_value_recs;
        //!< The array of records, one per leaf node.
 public:
    ConfigFile() noexcept;
@@ -128,5 +155,10 @@ public:
    size_t Nelem(void) const noexcept;
    size_t Nmarked(void) const noexcept;
    void GetRecByIdx(size_t in_el, tConfigFileObjRecord &out_rec) const noexcept;
+   void EmitListToStreamText(std::ostream& in_output_stream, const std::string in_title = "", int in_require_marked_or_unmarked = 0);
 };
+
+extern void ConfigFileValueType_EnumToString(const ConfigFileValueType in_type, std::string& out_str);
+extern void ConfigFileNestLevelEnclosureType_EnumToString(const ConfigFileNestLevelEnclosureType in_type, std::string& out_str);
+
 #endif
