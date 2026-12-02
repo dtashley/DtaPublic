@@ -113,6 +113,8 @@ void command_translate(std::ostream& in_output_stream, const LgBufUint8& file_bu
          in_output_stream << "Parse of configuration file has failed." << std::endl;
          LgCppCm_FioHlineStream(in_output_stream);
          parse_err_list.EmitListToStreamText(in_output_stream, "Configuration file lexical analysis warning/error list:");
+         LgCppCm_FioHlineStream(in_output_stream);
+         cf.EmitListToStreamText(std::cout, "List of enclosures and values from parsing configuration file:");
       }
    }
 }

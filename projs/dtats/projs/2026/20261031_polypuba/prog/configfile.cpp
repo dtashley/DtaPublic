@@ -585,12 +585,57 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
          case PsSimpleValueParsed:
             if (debug)
                std::cout << "ConfigFile::Parse(), in state PsSimpleValueParsed." << std::endl;
-            completion_exit_flag = true;
+
+            if (cur_token_idx >= n_tokens)
+            {
+               //Ran out of tokens.
+               PushRptMsgHighSevNoFNoLocInfo("Prematurely exhausted tokens.", out_parse_warn_n_errs);
+               error_exit_flag = true;
+            }
+            else if (cur_token.tokentype == LgCppDdParseCustLexATokenType::Comma)
+            {
+               //Token as expected.
+               cur_token_idx++;
+               parse_state = PsCommaAfterSimpleValueParsed;
+            }
+            else
+            {
+               PushRptMsgHighSevNoLocInfo(
+                                            "Unable to progress in state PsSimpleValueParsed.",
+                                            in_buf,
+                                            cur_token,
+                                            out_parse_warn_n_errs
+                                         );
+               error_exit_flag = true;
+            }
             break;
          case PsCommaAfterSimpleValueParsed:
             if (debug)
                std::cout << "ConfigFile::Parse(), in state PsCommaAfterSimpleValueParsed." << std::endl;
-            completion_exit_flag = true;
+
+            if (cur_token_idx >= n_tokens)
+            {
+               //Ran out of tokens.
+               PushRptMsgHighSevNoFNoLocInfo("Prematurely exhausted tokens.", out_parse_warn_n_errs);
+               error_exit_flag = true;
+            }
+            else if (cur_token.tokentype == LgCppDdParseCustLexATokenType::Identifier)
+            {
+               //Token as expected.
+               most_recent_key_name = cur_token.tokentext;  //Save the name.
+               cur_token_idx++;
+               parse_state = PsColonRequired;
+            }
+            else
+            {
+               PushRptMsgHighSevNoLocInfo(
+                                            "Unable to progress in state PsCommaAfterSimpleValueParsed.",
+                                            in_buf,
+                                            cur_token,
+                                            out_parse_warn_n_errs
+                                         );
+               error_exit_flag = true;
+            }
             break;
          case PsOpenBracketAfterColonParsed:
             if (debug)
@@ -1002,6 +1047,17 @@ void ConfigFileValueRecord_EmitToStreamText(std::ostream& in_output_stream, cons
  * \param[in]     in_rec                         The record to emit.
  * \param[in]     in_title                       The title to use.  If the empty string is passed, no title will be
  *                                               printed.
+ * \param[in]     in_emit_printed_record_number  true if the record number and total number of records to emit should
+ *                                               be emitted, or false otherwise.
+ * \param[in]     in_printed_record_number       If in_emit_printed_record_number is true, this is the record number to
+ *                                               emit.  If in_emit_printed_record_number is false, this parameter is ignored.
+ * \param[in]     in_total_records_to_print      If in_emit_printed_record_number is true, this is the claimed total number
+ *                                               of records to emit. If in_emit_printed_record_number is false, this parameter
+ *                                               is ignored.
+ * \param[in]     in_print_index                 true if the index (C-style array index) of the record should
+ *                                               be emitted, or false otherwise.
+ * \param[in]     in_index                       If in_print_index is true, this is the index to emit.  If in_print_index is
+ *                                               false, this parameter is ignored.
  * \param[in]     in_emit_trailing_hline         true if a trailing horizontal line should be printed, or false
  *                                               otherwise.
  * 
@@ -1009,8 +1065,61 @@ void ConfigFileValueRecord_EmitToStreamText(std::ostream& in_output_stream, cons
  *
  * \errorsandexceptions          Out of memory is a possible exception.
  */
-void ConfigFileObjRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileObjRecord& in_rec, const std::string in_title, bool in_emit_trailing_hline)
+void ConfigFileObjRecord_EmitToStreamText(std::ostream& in_output_stream, 
+                                          const tConfigFileObjRecord& in_rec,
+                                          const std::string &in_title, 
+                                          bool in_emit_printed_record_number,
+                                          size_t in_printed_record_number,
+                                          size_t in_total_records_to_print,
+                                          bool in_print_index,
+                                          size_t in_index,
+                                          bool in_emit_trailing_hline)
 {
+   std::string print_staging_buffer;
+      //Buffer used to prepare strings for various formatted print operations.  Declared at outer scope to avoid
+      //constant reconstruction.
+
+   //If there is a title, print it.
+   if (in_title.size())
+   {
+      in_output_stream << in_title << std::endl;
+      LgCppCm_FioHlineStream(in_output_stream);
+   }
+
+   //Print the record number.
+   if (in_emit_printed_record_number)
+      in_output_stream << "record: " << in_printed_record_number << "/" << in_total_records_to_print;
+   
+   //Print the index.
+   if (in_print_index)
+   {
+      if (in_emit_printed_record_number)
+         in_output_stream << ", ";
+      in_output_stream << "index: [" << in_index << "], ";
+   }
+
+   //n_nesting_level_records.
+   in_output_stream << " n_nesting_level_records: " << in_rec.n_nesting_level_records << std::endl;
+
+   //Nesting level records.
+   for (size_t nl_rec_idx = 0; nl_rec_idx < MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX; nl_rec_idx++)
+   {
+      print_staging_buffer = std::format("nesting level record [{}] ({} of {})", nl_rec_idx, nl_rec_idx+1, MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX);
+      ConfigFileNestingLevelRecord_EmitToStreamText(in_output_stream,
+                                                    in_rec.paths[nl_rec_idx],
+                                                    print_staging_buffer,
+                                                    false);
+   }
+
+   //Value record.
+   ConfigFileValueRecord_EmitToStreamText(in_output_stream,
+                                          in_rec.value,
+                                          "",
+                                          false);
+
+   //Emit the trailing horizontal line, if requested.
+   if (in_emit_trailing_hline)
+      LgCppCm_FioHlineStream(in_output_stream);
 }
 
 
@@ -1030,7 +1139,10 @@ void ConfigFileObjRecord_EmitToStreamText(std::ostream& in_output_stream, const 
  *
  * \errorsandexceptions          Out of memory is a possible exception.
  */
-void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream, const std::string in_title, int in_require_marked_or_unmarked, bool in_emit_trailing_hline)
+void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream,
+                                      const std::string in_title,
+                                      int in_require_marked_or_unmarked,
+                                      bool in_emit_trailing_hline)
 {
    size_t n_in_list = 0;
       //Number of elements in the list.
@@ -1095,27 +1207,15 @@ void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream, const std:
                   ((in_require_marked_or_unmarked > 0) && (m_nesting_and_value_recs[i].marked))
                )
             {
-               //Record number.
-               in_output_stream << "record: " << rec_number_printed << "/" << n_to_print << ", index: [" << i << "],";
-
-               //n_nesting_level_records.
-               in_output_stream << " n_nesting_level_records: " << m_nesting_and_value_recs[i].n_nesting_level_records << std::endl;
-
-               //Nesting level records.
-               for (size_t nl_rec_idx = 0; nl_rec_idx < MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX; nl_rec_idx++)
-               {
-                  print_staging_buffer = std::format("nesting level record [{}] ({} of {})", nl_rec_idx, nl_rec_idx+1, MODULE_CONFIGFILE_CFGFILE_DEPTH_MAX);
-                  ConfigFileNestingLevelRecord_EmitToStreamText(in_output_stream,
-                                                                m_nesting_and_value_recs[i].paths[nl_rec_idx],
-                                                                print_staging_buffer,
-                                                                false);
-               }
-
-               //Value record.
-               ConfigFileValueRecord_EmitToStreamText(in_output_stream,
-                                                      m_nesting_and_value_recs[i].value,
-                                                      "",
-                                                      false);
+               ConfigFileObjRecord_EmitToStreamText(in_output_stream, 
+                                                    rec,
+                                                    "",
+                                                    true,
+                                                    rec_number_printed,
+                                                    n_to_print,
+                                                    true,
+                                                    i,
+                                                    false);
             }
 
             rec_number_printed++;
@@ -1124,11 +1224,10 @@ void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream, const std:
      
    }
 
-   //Emit the horizontal line, if requested.
+   //Emit the trailing horizontal line, if requested.
    if (in_emit_trailing_hline)
       LgCppCm_FioHlineStream(in_output_stream);
 }
-
 
 
 /*!

@@ -160,7 +160,15 @@ public:
 
 extern void ConfigFileNestingLevelRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileNestingLevelRecord& in_rec, const std::string in_title = "", bool in_emit_trailing_hline = true);
 extern void ConfigFileValueRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileValueRecord& in_rec, const std::string in_title =  "", bool in_emit_trailing_hline = true);
-extern void ConfigFileObjRecord_EmitToStreamText(std::ostream& in_output_stream, const tConfigFileObjRecord& in_rec, const std::string in_title = "", bool in_emit_trailing_hline = true);
+extern void ConfigFileObjRecord_EmitToStreamText(std::ostream& in_output_stream, 
+                                                 const tConfigFileObjRecord& in_rec,
+                                                 const std::string &in_title = "", 
+                                                 bool in_emit_printed_record_number = false,
+                                                 size_t in_printed_record_number = 0,
+                                                 size_t in_total_records_to_print = 0,
+                                                 bool in_print_index = false,
+                                                 size_t in_index = 0,
+                                                 bool in_emit_trailing_hline = false);
 extern void ConfigFileValueType_EnumToString(const ConfigFileValueType in_type, std::string& out_str);
 extern void ConfigFileNestLevelEnclosureType_EnumToString(const ConfigFileNestLevelEnclosureType in_type, std::string& out_str);
 
