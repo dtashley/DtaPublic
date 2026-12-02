@@ -2,8 +2,61 @@
 
 ## Introduction and Overview
 
-Many software tools receive information from specially-formatted comments in
-program source code.  The formats of the comments have so far been
+Many software tools collect information from specially-formatted comments in
+program source code.  A common example is _Doxygen_, which simultaneously
+gathers documentation from specially-formatted comments, and program structure
+information from the code itself.
+
+It is also common for programs to embed information into files in a way
+that does not affect the primarily function of the file.  A common example
+would be tools that place specially-formatted comments into program source
+files, often to mark the boundary between tool-generated source code and
+human-authored source code.  A second common example is _Sigil_, which embeds
+index entry information into HTML files in a way that will not be displayed
+by a browser.
+
+The ultimate goals of most schemes for embedding information into
+files in a way that does not affect the primary function of the files
+are:
+
+1. To minimize redundancy of information across workproducts.
+2. To ensure consistency between workproducts.
+3. To simplify the workproducts by keeping closely-related information together.
+
+(1) and (2) are closely related.  Information that lacks redundancy can't become
+inconsistent.
+
+A tool like _Doxygen_ contributes to (1), (2), and (3).  The automatic production
+of design documentation from source code comments minimizes the redundancy of
+information between source code comments and design documentation. In the source
+code itself, design information is kept close to the code; and in the
+automatically-produced design documentation, _Doxygen_ places related information,
+gathered from different sources, together.
+
+The problem of minimizing information across workproducts in some ways resembles
+the notion of [_basis_](https://en.wikipedia.org/wiki/Basis_(linear_algebra))
+from linear algebra.  The best practice is to identify the
+[single source of truth](https://en.wikipedia.org/wiki/Single_source_of_truth)
+for each type of information, and then to ensure that consistency is maintained
+automatically using tools; with the tools either generating derivatives of
+the single source of truth (the more desirable approach) or ensuring that the
+derivatives are consistent with the single source of truth (the less desirable
+approach).
+
+The idea of [regular language](https://en.wikipedia.org/wiki/Regular_language)
+is heavily involved in tooling to minimize the redundancy of information.
+In a file containing extra information that doesn't affect the primary function of
+the file, the extra information combined with the primary information comprises
+a regular language.  For example, in a C source file containing specially-formatted
+comments intended for _Doxygen_, the comments combined with the source code represent
+a regular language.  _Doxygen_ can't operate properly unless both the source code
+and the specially-formatted comments are syntactically correct, and consistent
+with each other.
+
+
+
+
+The formats of the comments have so far been
 invented on an ad hoc basis by each software tool developer.  The ad hoc
 development raises the possibility that comments associated with different
 software tools will interfere with each other.
