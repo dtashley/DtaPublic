@@ -2,6 +2,14 @@
 
 ## Introduction and Overview
 
+This document proposes a standard for adding information to program source code
+files and other text files that:
+
+* Is intended to be read or written by software tools, AND/OR
+* Does not affect the primary function of the file, AND/OR
+* 
+intended 
+
 Many software tools collect information from specially-formatted comments in
 program source code.  A common example is _Doxygen_, which simultaneously
 gathers documentation from specially-formatted comments, and program structure
