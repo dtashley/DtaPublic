@@ -4,13 +4,13 @@
 
 ### Purpose
 
-Software tools that read and write specially-formatted comments in software
-source files (and similar information in other types of files) are very
-common.  Examples include:
+Software tools that read and write specially-formatted comments in program
+source files (and similar information in other types of files) are
+common.  For example:
 
-* _Doxygen_, a documentation tool which reads specially-formatted comments in
-  software sourcd files to produce design documentation.
-* _Sigil_, an ePub authoring tool which modifies HTML tags to include information
+* _Doxygen_ (a documentation tool) reads specially-formatted comments in
+  software source files to produce design documentation.
+* _Sigil_ (an ePub authoring tool) modifies HTML tags to include information
   about index entries.
 
 This document proposes a standard for annotation of text files (program source
