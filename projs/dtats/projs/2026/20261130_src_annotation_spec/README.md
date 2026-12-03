@@ -1,6 +1,48 @@
 # Proposed Standard for Annotating Source Code with Machine-Readable Information
 
-## Introduction and Overview
+## Introduction
+
+### Purpose
+
+Software tools that read and write specially-formatted comments in software
+source files (and similar information in other types of files) are very
+common.  Examples include:
+
+* _Doxygen_, a documentation tool which reads specially-formatted comments in
+  software sourcd files to produce design documentation.
+* _Sigil_, an ePub authoring tool which modifies HTML tags to include information
+  about index entries.
+
+This document proposes a standard for annotation of text files (program source
+files, HTML, _GitHub_ markdown) with information not directly related to the
+primary role of the file that is intended to be read and written by software
+tools.  The purpose of this proposed standard is to:
+
+* Ensure that file annotations intended for different software tools do not
+  interfere with each other.
+* Future-proof existing software tools that work with annotations by ensuring
+  that future annotation styles do not break existing tools.
+
+### Summary and Overview
+
+Software tools that read and write specially-formatted comments in program source
+code are common.  Examples include [_Doxygen_](https://www.doxygen.nl/),
+[_Polyspace](https://www.mathworks.com/products/polyspace.html), and
+[_Subversion_](https://subversion.apache.org/), and others.
+Software tools that place extra information in other text file types
+also exist; [_Sigil_](), for example.
+
+To date, the format of specially-formatted comments and other text file
+annotations has been decided ad hoc by each software tool author.  The ad hoc
+approach has the risk that annotations will unintentionally intefere with each other.
+
+
+
+* _Doxygen_, a documentation tool that collects information from specially-formatted
+  comments in program source code, and examines the structure of the program source
+  code, to produce documentation._
+* _Polyspace_, a static analysis tool that reads specially-formatted comments
+  to determine which analysis violations have been assessed as permissible.
 
 This document proposes a standard for adding information to program source code
 files and other text files that:
