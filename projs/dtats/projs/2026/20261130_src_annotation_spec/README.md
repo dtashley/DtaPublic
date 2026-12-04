@@ -9,9 +9,21 @@ source files are common.  For example, _Doxygen_ (a documentation tool)
 reads specially-formatted comments in program source files to produce design
 documentation.
 
-Software tools that embed non-displaying information in HTML files also exist.
-For example, _Sigil_ (an ePub authoring tool) adds HTML tag attributes to include
+Tools that embed non-displaying information in HTML files also exist.
+_Sigil_ (an ePub authoring tool), for example, adds HTML tag attributes to include
 information about index entries.
+
+I describe adding extra information to
+
+To date, conventions for including extra information in program source files
+and other text files (HTML, _GitHub_ Markdown) have been ad hoc and created by
+each tool author.  The ad hoc approach carries the risk of incompatibility
+and interference between the extra information added to support different tools.
+
+This document proposes a standard for including extra information in text files.
+The goal is twofold:
+
+* To prevent 
 
 Both examples above add information to files in a way that does not affect
 the primary function of the files.  (Adding comments to a program source file
