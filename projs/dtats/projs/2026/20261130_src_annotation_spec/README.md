@@ -1,11 +1,26 @@
-# Proposed Standard for Annotating Source Code with Machine-Readable Information
+# Proposed Standard for Annotating Text Files with Machine-Readable Information
 
 ## Introduction
 
 ### Purpose
 
 Software tools that read and write specially-formatted comments in program
-source files (and similar information in other types of files) are
+source files are common.  For example, _Doxygen_ (a documentation tool)
+reads specially-formatted comments in program source files to produce design
+documentation.
+
+Software tools that embed non-displaying information in HTML files also exist.
+For example, _Sigil_ (an ePub authoring tool) adds HTML tag attributes to include
+information about index entries.
+
+Both examples above add information to files in a way that does not affect
+the primary function of the files.  (Adding comments to a program source file
+does not the behavior of the compiler or interpreter.  Adding HTML
+tag attributes does not affect how a browser displays the file.)
+
+This document proposes a standard ...
+
+(and similar information in other types of files) are
 common.  For example:
 
 * _Doxygen_ (a documentation tool) reads specially-formatted comments in
