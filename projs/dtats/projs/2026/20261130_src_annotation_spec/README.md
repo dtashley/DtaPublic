@@ -2,155 +2,49 @@
 
 ## Introduction
 
-### Purpose
+### Purpose of the Proposed Standard
 
 Software tools that read and write specially-formatted comments in program
-source files are common.  For example, _Doxygen_ (a documentation tool)
+source files are common.  _Doxygen_ (a documentation tool), for example,
 reads specially-formatted comments in program source files to produce design
 documentation.
 
 Tools that embed non-displaying information in HTML files also exist.
-_Sigil_ (an ePub authoring tool), for example, adds HTML tag attributes to include
+_Sigil_ (an ePub authoring tool), adds HTML tag attributes to include
 information about index entries.
 
-I describe adding extra information to
-
-To date, conventions for including extra information in program source files
-and other text files (HTML, _GitHub_ Markdown) have been ad hoc and created by
+Conventions for including extra information in program source files
+and other text files (HTML, _GitHub_ Markdown) have so far been ad hoc and created by
 each tool author.  The ad hoc approach carries the risk of incompatibility
 and interference between the extra information added to support different tools.
 
 This document proposes a standard for including extra information in text files.
 The goal is twofold:
 
-* To prevent 
+* To prevent interference between the extra information added for different
+  tools.
+* To future-proof existing tools by ensuring that new types of information
+  added in the future won't prevent the correct operation of existing tools.
 
-Both examples above add information to files in a way that does not affect
-the primary function of the files.  (Adding comments to a program source file
-does not the behavior of the compiler or interpreter.  Adding HTML
-tag attributes does not affect how a browser displays the file.)
+### Overview of this Document
 
-This document proposes a standard ...
+The extra information added to text files and covered by this proposed standard
+is intended not to interfere with the primary function of the file.
+For example, specially-formatted comments added to a program source file don't
+affect the behavior of the program, and attributes added to an HTML file don't
+affect the way the file is displayed in a browser.
 
-(and similar information in other types of files) are
-common.  For example:
+I refer to the extra information added to text files as _annotation_ (and also use
+_annotation_ as the verb corresponding to the act of adding or modifying
+the extra information).
 
-* _Doxygen_ (a documentation tool) reads specially-formatted comments in
-  software source files to produce design documentation.
-* _Sigil_ (an ePub authoring tool) modifies HTML tags to include information
-  about index entries.
+In the section [Description of Existing Annotation Schemes](#description-of-existing-annotation-schemes),
+all of the known existing annotation schemes are described.
 
-This document proposes a standard for annotation of text files (program source
-files, HTML, _GitHub_ markdown) with information not directly related to the
-primary role of the file that is intended to be read and written by software
-tools.  The purpose of this proposed standard is to:
+In the section [Analysis of Existing Annotation Schemes](), the known
+schemes are analyzed.
 
-* Ensure that file annotations intended for different software tools do not
-  interfere with each other.
-* Future-proof existing software tools that work with annotations by ensuring
-  that future annotation styles do not break existing tools.
-
-### Summary and Overview
-
-Software tools that read and write specially-formatted comments in program source
-code are common.  Examples include [_Doxygen_](https://www.doxygen.nl/),
-[_Polyspace](https://www.mathworks.com/products/polyspace.html), and
-[_Subversion_](https://subversion.apache.org/), and others.
-Software tools that place extra information in other text file types
-also exist; [_Sigil_](), for example.
-
-To date, the format of specially-formatted comments and other text file
-annotations has been decided ad hoc by each software tool author.  The ad hoc
-approach has the risk that annotations will unintentionally intefere with each other.
-
-
-
-* _Doxygen_, a documentation tool that collects information from specially-formatted
-  comments in program source code, and examines the structure of the program source
-  code, to produce documentation._
-* _Polyspace_, a static analysis tool that reads specially-formatted comments
-  to determine which analysis violations have been assessed as permissible.
-
-This document proposes a standard for adding information to program source code
-files and other text files that:
-
-* Is intended to be read or written by software tools, AND/OR
-* Does not affect the primary function of the file, AND/OR
-* 
-intended 
-
-Many software tools collect information from specially-formatted comments in
-program source code.  A common example is _Doxygen_, which simultaneously
-gathers documentation from specially-formatted comments, and program structure
-information from the code itself.
-
-It is also common for programs to embed information into files in a way
-that does not affect the primarily function of the file.  A common example
-would be tools that place specially-formatted comments into program source
-files, often to mark the boundary between tool-generated source code and
-human-authored source code.  A second common example is _Sigil_, which embeds
-index entry information into HTML files in a way that will not be displayed
-by a browser.
-
-The ultimate goals of most schemes for embedding information into
-files in a way that does not affect the primary function of the files
-are:
-
-1. To minimize redundancy of information across workproducts.
-2. To ensure consistency between workproducts.
-3. To simplify the workproducts by keeping closely-related information together.
-
-(1) and (2) are closely related.  Information that lacks redundancy can't become
-inconsistent.
-
-A tool like _Doxygen_ contributes to (1), (2), and (3).  The automatic production
-of design documentation from source code comments minimizes the redundancy of
-information between source code comments and design documentation. In the source
-code itself, design information is kept close to the code; and in the
-automatically-produced design documentation, _Doxygen_ places related information,
-gathered from different sources, together.
-
-The problem of minimizing information across workproducts in some ways resembles
-the notion of [_basis_](https://en.wikipedia.org/wiki/Basis_(linear_algebra))
-from linear algebra.  The best practice is to identify the
-[single source of truth](https://en.wikipedia.org/wiki/Single_source_of_truth)
-for each type of information, and then to ensure that consistency is maintained
-automatically using tools; with the tools either generating derivatives of
-the single source of truth (the more desirable approach) or ensuring that the
-derivatives are consistent with the single source of truth (the less desirable
-approach).
-
-The idea of [regular language](https://en.wikipedia.org/wiki/Regular_language)
-is heavily involved in tooling to minimize the redundancy of information.
-In a file containing extra information that doesn't affect the primary function of
-the file, the extra information combined with the primary information comprises
-a regular language.  For example, in a C source file containing specially-formatted
-comments intended for _Doxygen_, the comments combined with the source code represent
-a regular language.  _Doxygen_ can't operate properly unless both the source code
-and the specially-formatted comments are syntactically correct, and consistent
-with each other.
-
-
-
-
-The formats of the comments have so far been
-invented on an ad hoc basis by each software tool developer.  The ad hoc
-development raises the possibility that comments associated with different
-software tools will interfere with each other.
-
-The purpose of this proposed standard is to suggest a uniform approach to
-embedding machine-readable information in source code comments, so that
-comments supporting different software tools will not interfere with each
-other.
-
-This proposed standard is also designed to future-proof software engineering
-tools in that new types of machine-readable information or information supporting
-new software tools embedded in software source comments should not break
-existing tools.
-
-Non-ASCII character sets are not considered in this standard.
-
-## Survey of Language-Specific Comment Formats
+## Description of Existing Annotation Schemes
 
 ### Assumptions
 
