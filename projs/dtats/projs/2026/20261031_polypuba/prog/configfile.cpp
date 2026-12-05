@@ -554,6 +554,14 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
                   //Push the staging value into the object.
                   m_nesting_and_value_recs.push_back(enclosure_n_value_record);
 
+                  //Since we've pushed in a key-value pair, we can now pop the
+                  //key off the path hierarchy.  This is done by decrementing the
+                  //number of path elements.
+                  enclosure_n_value_record.n_nesting_level_records--;
+
+                  //The key is no longer part of the path, so can clear it.
+                  enclosure_n_value_record.paths[enclosure_n_value_record.n_nesting_level_records] = {};
+
                   //On to the next token.
                   cur_token_idx++;
                   parse_state = PsSimpleValueParsed;
@@ -570,6 +578,9 @@ bool ConfigFile::Parse(const LgBufUint8& in_buf, const LgCppDdParseLexCustA& in_
 
                   error_exit_flag = true;
                }
+            }
+            else if (cur_token.tokentype == LgCppDdParseCustLexATokenType::BraceLeft)
+            {
             }
             else
             {
@@ -1195,33 +1206,28 @@ void ConfigFile::EmitListToStreamText(std::ostream& in_output_stream,
       //in_output_stream << "In Emit, n is: " << n_in_list << std::endl;
 
       rec_number_printed = 1;
-      for (const auto& rec : m_nesting_and_value_recs)
+      for (i = 0; i < n_in_list; i++) //Use integer index for easier access to index.
       {
-         for (i = 0; i < n_in_list; i++) //Use integer index for easier access to index.
+         if (  
+               (in_require_marked_or_unmarked == 0)
+               ||
+               ((in_require_marked_or_unmarked < 0) && (!m_nesting_and_value_recs[i].marked))
+               ||
+               ((in_require_marked_or_unmarked > 0) && (m_nesting_and_value_recs[i].marked))
+            )
          {
-            if (  
-                  (in_require_marked_or_unmarked == 0)
-                  ||
-                  ((in_require_marked_or_unmarked < 0) && (!m_nesting_and_value_recs[i].marked))
-                  ||
-                  ((in_require_marked_or_unmarked > 0) && (m_nesting_and_value_recs[i].marked))
-               )
-            {
-               ConfigFileObjRecord_EmitToStreamText(in_output_stream, 
-                                                    rec,
-                                                    "",
-                                                    true,
-                                                    rec_number_printed,
-                                                    n_to_print,
-                                                    true,
-                                                    i,
-                                                    false);
-            }
-
+            ConfigFileObjRecord_EmitToStreamText(in_output_stream, 
+                                                 m_nesting_and_value_recs[i],
+                                                 "",
+                                                 true,
+                                                 rec_number_printed,
+                                                 n_to_print,
+                                                 true,
+                                                 i,
+                                                 false);
             rec_number_printed++;
          }
       }
-     
    }
 
    //Emit the trailing horizontal line, if requested.
