@@ -1,5 +1,26 @@
 # Proposed Standard for Annotating Text Files with Machine-Readable Information
 
+## Table of Contents
+* [Introduction](#introduction)
+  * [Purpose of the Proposed Standard](#purpose-of-the-proposed-standard)
+  * [Overview of This Document](#overview-of-this-document)
+* [Compatibility with Annotation](#compatibility-with-annotation)
+  * [Non-ASCII Characters](#non-ascii-characters)
+  * [C / C++](#c--c)
+  * [Python](#python)
+  * [Java](#java)
+  * [Perl](*perl)
+  * [Lua](#lua)
+  * [Tcl](#tcl)
+  * [Bash Scripts](#bash-scripts)
+  * [Git](#git)
+  * [Subversion](#subversion)
+  * [CVS](#cvs)
+  * [RCS](#rcs)
+  * [Polyspace](#polyspace)
+  * [Doxygen](#doxygen)
+  * [Vector Tool Set](#vector-tool-set)
+
 ## Introduction
 
 ### Purpose of the Proposed Standard
@@ -44,9 +65,9 @@ all of the known existing annotation schemes are described.
 In the section [Analysis of Existing Annotation Schemes](), the known
 schemes are analyzed.
 
-## Description of Existing Annotation Schemes
+## Compatibility with Annotation
 
-### Assumptions
+### Non-ASCII Characters
 
 * The ASCII character set is assumed.
 * Software tools are assumed aware of the association between a file
@@ -76,7 +97,6 @@ def greet(name):
 
 Python ignores string literals that are not assigned to a language.
 
-
 ### Java
 
 //
@@ -87,6 +107,9 @@ Python ignores string literals that are not assigned to a language.
 
 The last are Javadoc comments.  Processed with Javadoc tool.  Need to look up Javadoc tool.
 
+### Perl
+
+TBD.
 
 ### Lua
 
@@ -99,8 +122,6 @@ lua
 -- This is a single-line comment
 local score = 100 -- This is an inline comment
 
-
-
 2. Multi-Line (Block) Comments
 
 To comment out multiple lines at once, start with --[[ and end with ]] (or --]]):
@@ -110,7 +131,6 @@ lua
   Everything inside these brackets is ignored.
 ]]
 Use code with caution.
-
 
 ### TCL
 
