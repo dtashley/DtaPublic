@@ -4,7 +4,7 @@
 
 * [Introduction](#introduction)
   * [Purpose of the Proposed Standard](#purpose-of-the-proposed-standard)
-  * [Thoughts on the Overall Problem](#thoughts-on-the-overall-problem)
+  * [Remarks on the Overall Problem](#remarks-on-the-overall-problem)
   * [Overview of this Document](#overview-of-this-document)
 * [Non-ASCII Characters](#non-ascii-characters)
 * [Compatibility with Annotation](#compatibility-with-annotation)
@@ -42,36 +42,36 @@ primary role of the files.  Two examples:
 
 * _Doxygen_ (a documentation tool) collects specially-formatted comments
   in program source files to create documentation.  (Comments do not
-  affect the primary role of source program source files or influence
+  affect the primary role of program source files or influence
   the behavior of the program.)
 * _Sigil_ (an ePub authoring tool) adds and collects HTML tag attributes
   from HTML files to mark index entries.  (The HTML tag attributes do not
   affect the primary role of the HTML files, and do not affect how
   the files are displayed by a browser or an e-reader.)
 
-In this document, additional information added to text files is called _annotation_.
+Additional information added to text files is called _annotation_.
 
-An _annotation mechanism_ is the way that an annotation is processed and how it
-is integrated into the text file.  Annotation mechanisms include lines of
-text that are simply collected, keyword expansion, indicating that a line
-_n_ lines beyond the annotation should be treated specially, marking the start and end
-of regions of text, and others.
+Tools that support the primary role of a text file are called _primary tools_,
+and tools that create / modify / use annotation are called _secondary tools_.
+(In the first example above, the primary tools are compilers and interpreters, and
+the secondary tool is _Doxygen_.)
 
-An _annotation design rule_ is a rule for how a secondary tool (see definition
-in paragraph below) developed in the future should use annotations.  This might include
-how the author of the secondary tool is identified in the annotation, how the tool
-is identified in the annotation, and how the version of the tool is identified in the
-annotation.
+An _annotation mechanism_ is the way that an annotation is
+integrated into the text file without affecting the primary functionality.
+This might involve placement within comments, special HTML tag attributes, HTML
+comments, and special encoding necessary so as not to end a comment prematurely
+or be inconsistent with HTML standards.
 
-Tools that support the primary roles of text files are called _primary tools_,
-and tools that create / modify / use use annotation are called _secondary tools_.  (In the examples
-above, the primary tools are compilers, interpreters, browsers, and e-readers; and
-the secondary tools are _Doxygen_ and _Sigil_.)
+An _annotation design rule_ is a rule for how annotations are formed and used,
+separate from the annotation mechanisms.  This might include
+how the secondary tool is identified in the annotation, whether the annotation
+stands alone or must be paired with a similar annotation earlier or later in the
+text file, etc.
 
-Annotation mechanisms have so far been devised ad hoc by individual secondary
-tool authors.  The ad hoc approach carries with it the risk that annotation mechanisms
-will interfere with each other.  This document proposes a standardization
-of annotation mechanisms so that:
+Annotation mechanisms and design rules have so far been devised ad hoc by individual secondary
+tool authors.  The ad hoc approach carries with it the risk that annotation mechanisms and
+design rules will interfere with each other.  This document proposes a standardization
+of annotation mechanisms and design rules so that:
 
 * Annotations intended to support different secondary tools
   do not interfere with each other, so long as standard annotation mechanisms
@@ -80,11 +80,22 @@ of annotation mechanisms so that:
   of new secondary tools and their associated annotations won't break
   tools written earlier.
 
-### Thoughts on the Overall Problem
+### Remarks on the Overall Problem
+
+Preventing information redundancy across the materials that accumulate
+during product development is one of the most important practical problems
+in software engineering.  Using employees to keep information consistent
+is expensive, distracts and demoralizes the employees.
 
 Many of the secondary tools that work with annotations are an
-attempt to minimize information redundancy across the materials that
-accumulate during product development.
+attempt to minimize redundancy.
+
+_Doxygen_ is a suitable example.  If code and documentation in the code
+are the sigle sources of truth for the software design, then creating
+design documentation from the code and documentation in the code prevents
+inconsistency between the code and the design documentation.
+
+
 
 The information redundancy problem in some ways is reminiscent of the
 notion of [basis set](https://en.wikipedia.org/wiki/Basis_(linear_algebra)) from
@@ -93,10 +104,6 @@ linear algebra.  The basis set might be envisionsed as the collective
 All materials outside the single sources of truth are derived, i.e. a linear
 combination (or derivative) of the single sources of truth.
 
-_Doxygen_ is a suitable example.  If code and documentation in the code
-are the sigle sources of truth for the software design, then creating
-design documentation from the code and documentation in the code prevents
-inconsistency between the code and the design documentation.
 
 The single sources of truth and basis set model won't work in every case.
 There are some scenarios where there is not a single source of truth and/or
