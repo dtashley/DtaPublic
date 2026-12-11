@@ -38,28 +38,36 @@
 ### Purpose of the Proposed Standard
 
 It is common to add information to text files that does not affect the
-primary role of the files.  Two examples:
+primary role of the files.  For example:
 
 * _Doxygen_ (a documentation tool) collects specially-formatted comments
   in program source files to create documentation.  (Comments do not
-  affect the primary role of program source files or influence
+  affect the primary role of program source files in that they do not influence
   the behavior of the program.)
 * _Sigil_ (an ePub authoring tool) adds and collects HTML tag attributes
   from HTML files to mark index entries.  (The HTML tag attributes do not
-  affect the primary role of the HTML files, and do not affect how
+  affect the primary role of the HTML files, in that they do not affect how
   the files are displayed by a browser or an e-reader.)
 
-Additional information added to text files is called _annotation_.
+A _text file_ is a file that contains ASCII characters or Unicode code points
+in a standard encoding (ASCII, UTF-8, UTF-16, UTF-32, etc.).  Program source files,
+plan text files, HTML files, XML files, YAML files, LaTeX source files, and RTF
+files are all examples of text files.  Text files can be displayed and
+edited using a text editor.
+
+Information added to text files that does not affect their primary role
+is called _annotation_.
 
 Tools that support the primary role of a text file are called _primary tools_,
 and tools that create / modify / use annotation are called _secondary tools_.
-(In the first example above, the primary tools are compilers and interpreters, and
+(In the first example above, the primary tool is a compiler/interpreter, and
 the secondary tool is _Doxygen_.)
 
 An _annotation mechanism_ is the way that an annotation is
-integrated into the text file without affecting the primary functionality.
-This might involve placement within comments, special HTML tag attributes, HTML
-comments, and special encoding necessary so as not to end a comment prematurely
+integrated into a text file without affecting the primary functionality.
+Mechanisms include placement within comments, the addition of special HTML tag attributes,
+the addition of HTML comments.  An annotation mechanism would also include
+any special encoding needed so as not to end a program source file comment prematurely
 or be inconsistent with HTML standards.
 
 An _annotation design rule_ is a rule for how annotations are formed and used,
@@ -67,6 +75,10 @@ separate from the annotation mechanisms.  This might include
 how the secondary tool is identified in the annotation, whether the annotation
 stands alone or must be paired with a similar annotation earlier or later in the
 text file, etc.
+
+It is anticipated that each annotation will be intended for a specific set of
+secondary tools, and that other secondary tools should ignore the annotation.
+Provisions for this behavior are included in this proposed standard.
 
 Annotation mechanisms and design rules have so far been devised ad hoc by individual secondary
 tool authors.  The ad hoc approach carries with it the risk that annotation mechanisms and
