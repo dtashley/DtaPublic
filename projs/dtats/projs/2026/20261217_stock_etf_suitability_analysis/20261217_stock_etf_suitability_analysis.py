@@ -52,8 +52,7 @@ etfs =  [
             {
                 'symbol':      'NOBL',
                 'description': 'Proshares S&P 500 Dividend Aristocrats ETF',
-                'remarks':     'S&P 500 stocks with dividend growth. (Halt purchases, due to inadequate '
-                               'appreciation and yield.)',
+                'remarks':     'S&P 500 stocks with dividend growth.',
                 'category':    'Dividend::Equity'
             },
             {
@@ -1029,6 +1028,39 @@ etfs =  [
                 'category':    'Value::Large-Cap'
             }
         ]
+
+djia_stocks =   [
+                    {"symbol": "MMM",  "description": "3M Company"},
+                    {"symbol": "AXP",  "description": "American Express Company"},
+                    {"symbol": "AMGN", "description": "Amgen Inc."},
+                    {"symbol": "AMZN", "description": "Amazon.com, Inc."},
+                    {"symbol": "AAPL", "description": "Apple Inc."},
+                    {"symbol": "BA",   "description": "The Boeing Company"},
+                    {"symbol": "CAT",  "description": "Caterpillar Inc."},
+                    {"symbol": "CVX",  "description": "Chevron Corporation"},
+                    {"symbol": "CSCO", "description": "Cisco Systems, Inc."},
+                    {"symbol": "KO",   "description": "The Coca-Cola Company"},
+                    {"symbol": "DIS",  "description": "The Walt Disney Company"},
+                    {"symbol": "GS",   "description": "The Goldman Sachs Group, Inc."},
+                    {"symbol": "HD",   "description": "The Home Depot, Inc."},
+                    {"symbol": "HON",  "description": "Honeywell International Inc."},
+                    {"symbol": "IBM",  "description": "International Business Machines Corporation"},
+                    {"symbol": "JNJ",  "description": "Johnson & Johnson"},
+                    {"symbol": "JPM",  "description": "JPMorgan Chase & Co."},
+                    {"symbol": "MCD",  "description": "McDonald's Corporation"},
+                    {"symbol": "MRK",  "description": "Merck & Co., Inc."},
+                    {"symbol": "MSFT", "description": "Microsoft Corporation"},
+                    {"symbol": "NKE",  "description": "NIKE, Inc."},
+                    {"symbol": "NVDA", "description": "NVIDIA Corporation"},
+                    {"symbol": "PG",   "description": "The Procter & Gamble Company"},
+                    {"symbol": "CRM",  "description": "Salesforce, Inc."},
+                    {"symbol": "SHW",  "description": "The Sherwin-Williams Company"},
+                    {"symbol": "TRV",  "description": "The Travelers Companies, Inc."},
+                    {"symbol": "UNH",  "description": "UnitedHealth Group Incorporated"},
+                    {"symbol": "VZ",   "description": "Verizon Communications Inc."},
+                    {"symbol": "V",    "description": "Visa Inc."},
+                    {"symbol": "WMT",  "description": "Walmart Inc."}
+                ]
 
 ticker = yf.Ticker("TRSJX")
 hist = ticker.history(period="5y")
