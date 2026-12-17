@@ -1062,20 +1062,39 @@ djia_stocks =   [
                     {"symbol": "WMT",  "description": "Walmart Inc."}
                 ]
 
-ticker = yf.Ticker("TRSJX")
-hist = ticker.history(period="5y")
+for stock in etfs:
+    ticker = yf.Ticker(stock["symbol"])
+    hist = ticker.history(period="5y")
 
-current_price = ticker.fast_info["last_price"]
+    current_price = ticker.fast_info["last_price"]
 
-five_years_ago = hist.iloc[0]
-price_5y_ago = five_years_ago["Close"]
-date_5y_ago = hist.index[0].strftime("%Y-%m-%d)"
-                                     "")
-print(f"Price on {date_5y_ago}: ${price_5y_ago:.2f}")
+    five_years_ago = hist.iloc[0]
+    price_5y_ago = five_years_ago["Close"]
+    date_5y_ago = hist.index[0].strftime("%Y-%m-%d")
 
-print(current_price)
-print(current_price/price_5y_ago)
-print(ticker)
+    print(ticker.ticker)
+    if "shortName" in ticker.info:
+        print(ticker.info['shortName'])
+    if "longName" in ticker.info:
+        print(ticker.info['longName'])
+    info = ticker.info
+    print(info)
+    if "yield" in ticker.info:
+        print(ticker.info['yield'])
+    if "dividendYield" in ticker.info:
+        print(ticker.info['dividendYield'])
+    if "legalType" in ticker.info:
+        print(ticker.info['legalType'])
+    print(ticker.info['quoteType'])
+
+    print(f"Price on {date_5y_ago}: ${price_5y_ago:.2f}")
+
+    print(current_price)
+    print(current_price/price_5y_ago)
+
+    print("----------")
+
+    #break
 
 #x = ticker.dividends
 
