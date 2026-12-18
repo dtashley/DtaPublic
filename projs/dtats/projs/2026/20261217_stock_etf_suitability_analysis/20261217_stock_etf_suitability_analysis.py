@@ -341,12 +341,6 @@ stocks_etfs_funds =  \
                 'category':    'Growth::Russell 2000'
             },
             {
-                'symbol':      'FMDE',
-                'description': 'Fidelity Enhanced Mid-Cap Core ETF',
-                'remarks':     'Invests in common stocks from Russell Midcap Index.',
-                'category':    'Growth::Russell 2000'
-            },
-            {
                 'symbol':      'IVW',
                 'description': 'iShares S&P 500 Growth ETF',
                 'remarks':     'Seeks to track the investment results of the S&P 500 Growth Index.',
@@ -718,6 +712,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Financial'
             },
             {
+                'symbol':      'FIDSX',
+                'description': 'Fidelity Select Financials Portfolio',
+                'remarks':     'Investing primarily in companies that provide financial services to consumers and industry.',
+                'category':    'Sector::Financial'
+            },
+            {
                 'symbol':      'FHLC',
                 'description': 'Fidelity MSCI Health Care Index ETF',
                 'remarks':     'Seeks to track the MSCI USA IMI Health Care 25/50 Index.',
@@ -776,6 +776,12 @@ stocks_etfs_funds =  \
                 'symbol':      'KBWP',
                 'description': 'Invesco KBW Property & Casualty Insurance ETF',
                 'remarks':     'Seeks to track the KBW Nasdaq Property & Casualty Index.',
+                'category':    'Sector::Insurance'
+            },
+            {
+                'symbol':      'FSPCX',
+                'description': 'Fidelity Select Insurance',
+                'remarks':     'Investing primarily in companies engaged in underwriting, reinsuring, selling, distributing, or placing of property and casualty, life, or health insurance.',
                 'category':    'Sector::Insurance'
             },
             {
@@ -1239,7 +1245,7 @@ def write_return_table_preamble(in_f, in_title, in_date_time_string, in_disclaim
 
     in_f.write("<table border=\"1\" align=\"center\">\n")
     in_f.write("<tr align=\"center\">\n")
-    in_f.write("<td colspan=\"8\" style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<td colspan=\"9\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write(in_title + "\n")
     in_f.write("</b>\n")
@@ -1249,6 +1255,12 @@ def write_return_table_preamble(in_f, in_title, in_date_time_string, in_disclaim
     in_f.write(in_disclaimer_html + "\n")
     in_f.write("</td>\n")
     in_f.write("</tr>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<b>\n")
+    in_f.write("Number\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
 
     in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
@@ -1301,15 +1313,23 @@ def write_return_table_preamble(in_f, in_title, in_date_time_string, in_disclaim
     in_f.write("</tr>\n")
 
 # Writes a standard returns table row.
-def write_return_table_row(in_f, in_item):
+def write_return_table_row(in_f, in_item, in_human_number, in_n_items):
     if in_item['total_annual_yield_sort_key_float'] >= 0.12:
         bg_color = "lightgreen"
-    elif in_item['total_annual_yield_sort_key_float'] >= 0.0:
+    elif in_item['total_annual_yield_sort_key_float'] >= 0.10:
         bg_color = "lightblue"
+    elif in_item['total_annual_yield_sort_key_float'] >= 0.05:
+        bg_color = "lightgray"
+    elif in_item['total_annual_yield_sort_key_float'] >= 0.0:
+        bg_color = "lightpink"
     else:
-        bg_color = "pink"
+        bg_color = "lightcoral"
 
     in_f.write("<tr>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write(str(in_human_number) + " / " + str(in_n_items) + "\n")
+    in_f.write("</td>\n")
 
     in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(f"{in_item['ticker'].ticker}\n")
@@ -1472,7 +1492,7 @@ def write_dotd_table_postamble(in_f):
 
 # =====================================================================================
 # Set the disclaimer.
-disclaimer_html = ('This page was produced by a Python script, '
+disclaimer_html = ('This output was produced by a Python script, '
 '<i>20261217_stock_etf_suitability_analysis.py</i>, provided under '
 '<a href=\"https://unlicense.org/\">The Unlicense</a>.  The script that '
 'created this output is provided '
@@ -1509,8 +1529,10 @@ djia_stocks.sort(key=lambda x: x['dividendYield'], reverse=True)
 with open("stock_etf_fund_data.html", "w", encoding="ascii") as file:
     write_html_preamble(file, "Stock/ETF/Fund Total Return Analysis, and Dogs of the Dow Analysis", date_time_string)
     write_return_table_preamble(file, "Total Annual Return (Sorted Descending)", date_time_string, disclaimer_html)
+    human_index = 1
     for stock in stocks_etfs_funds:
-        write_return_table_row(file, stock)
+        write_return_table_row(file, stock, human_index, len(stocks_etfs_funds))
+        human_index += 1
     write_return_table_postamble(file)
     file.write("<br><br>\n")
     write_dotd_table_preamble(file, "DJIA Stocks Sorted by Dividend Yield", date_time_string, disclaimer_html)
