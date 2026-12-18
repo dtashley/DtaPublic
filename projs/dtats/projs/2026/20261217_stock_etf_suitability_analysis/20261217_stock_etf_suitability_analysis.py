@@ -243,6 +243,12 @@ stocks_etfs_funds =  \
                 'category':    'Income::Stocks'
             },
             {
+                'symbol':      'SPHIX',
+                'description': 'Fidelity High Income Fund',
+                'remarks':     'Seeks a high level of current income. Growth of capital may also be considered.',
+                'category':    'Income::Stocks'
+            },
+            {
                 'symbol':      'FMAG',
                 'description': 'Fidelity Magellan ETF',
                 'remarks':     'Growth.',
@@ -274,6 +280,13 @@ stocks_etfs_funds =  \
                 'description': 'iShares Morningstar Growth ETF',
                 'remarks':     'Seeks to track investment results of the Morningstar USLarge-CapBroad '
                                'Growth Index.',
+                'category':    'Growth::General Equity'
+            },
+            {
+                'symbol':      'FAMRX',
+                'description': 'Fidelity Asset Manager 85%',
+                'remarks':     'Seeks to maximize total return over the long term by allocating its '
+                               'assets among stocks, bonds, short-term instruments, and other investments.',
                 'category':    'Growth::General Equity'
             },
             {
@@ -596,10 +609,16 @@ stocks_etfs_funds =  \
                 'category':    'Index::Large Cap'
             },
             {
-                'symbol':      'FSLBX',
+                'symbol':      'FBIOX',
                 'description': 'Fidelity Select Brokerage and Investment Management',
                 'remarks':     '',
                 'category':    'Sector::Brokerage and Investment Services'
+            },
+            {
+                'symbol':      'FSLBX',
+                'description': 'Fidelity Select Biotechnology Portfolio',
+                'remarks':     'Seeks capital appreciation.',
+                'category':    'Sector::Biotechnology'
             },
             {
                 'symbol':      'XLC',
@@ -911,6 +930,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::REIT'
             },
             {
+                'symbol':      'FSELX',
+                'description': 'Fidelity Select Semiconductors Portfolio',
+                'remarks':     'Seeks capital appreciation.',
+                'category':    'Sector::Semiconductors'
+            },
+            {
                 'symbol':      'FTXL',
                 'description': 'First Trust NASDAQ Semiconductor ETF',
                 'remarks':     'Seeks to track Nasdaq US Smart Semiconductor Index.',
@@ -1124,7 +1149,7 @@ def print_stock_etf_fund_rec_to_console(item):
     print_console_separator()
 
 
-# Assigns the record from yFinance and conditions fields.
+# Assigns the record from Yfinance and conditions fields.
 def assign_record_from_ticker(ticker, item):
     item['ticker'] = yf.Ticker(ticker)
 
