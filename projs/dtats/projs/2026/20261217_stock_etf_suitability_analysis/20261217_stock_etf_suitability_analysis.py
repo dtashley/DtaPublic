@@ -1106,10 +1106,37 @@ def assign_record_from_ticker(ticker, item):
 
     item['current_price'] = item['ticker'].fast_info["last_price"]
 
+    #For reasons I don't understand, some of the initial records in the history
+    #have NaN for the closing price.  This applies even for valid trading days.
+    #So, go to the first record, if any, that is not NaN.
+    #
+    #Initially assign item['five_years_ago'].  Would have been previous
+    #behavior with no elements.
     item['five_years_ago'] = item['hist'].iloc[0]
-    item['price_5y_ago'] = item['five_years_ago']["Close"]
+    #
+    i = 0
+    while True:
+        if i < len(item['hist']):
+            #Index in bounds, can try to use the element.
+            item['five_years_ago'] = item['hist'].iloc[i]
+            if not math.isnan(item['five_years_ago']["Close"]):
+                #This is success.  Set the values and return.
+                item['price_5y_ago'] = item['five_years_ago']["Close"]
+                item['date_5y_ago'] = item['hist'].index[i].strftime("%Y-%m-%d")
+                break
+            else:
+                #Next.
+                i += 1
+        else:
+            #Index blown. Just use whatever.
+            item['price_5y_ago'] = item['five_years_ago']["Close"]
+            item['date_5y_ago'] = item['five_years_ago'].strftime("%Y-%m-%d")
+            break
+
+#    item['five_years_ago'] = item['hist'].iloc[0]
+#    item['price_5y_ago'] = item['five_years_ago']["Close"]
     #print(item['five_years_ago'])
-    item['date_5y_ago'] = item['hist'].index[0].strftime("%Y-%m-%d")
+#    item['date_5y_ago'] = item['hist'].index[0].strftime("%Y-%m-%d")
     if "shortName" not in item['ticker'].info:
         item['ticker'].info['shortName'] = ""
 
@@ -1228,7 +1255,7 @@ def write_return_table_row(in_f, in_item):
     in_f.write("</td>\n")
 
     in_f.write("<td align=\"right\">\n")
-    in_f.write(str(round(in_item['ticker'].info['yield'] * 100, 2)) + "%\n")
+    in_f.write(str(round(in_item['dividendYield'] * 100, 2)) + "%\n")
     in_f.write("</td>\n")
 
     in_f.write("<td align=\"right\">\n")
@@ -1269,8 +1296,26 @@ for stock in stocks_etfs_funds:
         stock['app1y_polished_string'] = f"{round(stock['app1y_polished_float'] * 100, 2)}%"
 
     #
+    # Calculate the dividend_yield.  There are two fields returned by Yfinance, yield and
+    # dividendYield.  yield is in absolute units, but dividendYield is in percentage.
+    # For some stocks, one or the other is 0.  Take the larger of the two.  dividendYield
+    # will be in absolute units.
+    if math.isnan(stock['ticker'].info['yield']):
+        stock['dividendYield'] = 0.0
+    else:
+        stock['dividendYield'] = stock['ticker'].info['yield']
+
+    if math.isnan(stock['ticker'].info['dividendYield']):
+        pass #Do nothing--can't use the value.
+    else:
+        if (stock['ticker'].info['dividendYield'] / 100.0) > stock['dividendYield']:
+            #dividendYield is larger--use that.
+            stock['dividendYield'] = stock['ticker'].info['dividendYield'] / 100.0
+        else:
+            pass #Do nothing--yield is bigger.
+
     # Calculate the total annual yield sort key.
-    stock['total_annual_yield_sort_key_float'] = stock['ticker'].info['yield'] + stock['app1y_polished_float']
+    stock['total_annual_yield_sort_key_float'] = stock['dividendYield'] + stock['app1y_polished_float']
     stock['total_annual_yield_sort_key_string'] = f"{round(stock['total_annual_yield_sort_key_float'] * 100, 2)}%"
     #print(stock['total_annual_yield_sort_key_string'])
     #break
