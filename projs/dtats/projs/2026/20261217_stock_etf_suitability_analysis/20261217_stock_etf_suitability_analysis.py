@@ -46,8 +46,9 @@
 #           correct Dogs of the Dow selection criteria.  This script and the methodology
 #           are not investment advice.
 # --------------------------------------------------------------------------------------------------
-import yfinance as yf
+import html
 import math
+import yfinance as yf
 
 stocks_etfs_funds =  \
         [
@@ -1100,6 +1101,8 @@ def print_stock_etf_fund_rec_to_console(item):
     print(item['app5y'])
     print("----------")
 
+
+# Assigns the record from yFinance and conditions fields.
 def assign_record_from_ticker(ticker, item):
     item['ticker'] = yf.Ticker(ticker)
     item['hist'] = item['ticker'].history(period="5y")
@@ -1114,29 +1117,28 @@ def assign_record_from_ticker(ticker, item):
     #behavior with no elements.
     item['five_years_ago'] = item['hist'].iloc[0]
     #
+    item['history_index_used'] = None
     i = 0
     while True:
         if i < len(item['hist']):
-            #Index in bounds, can try to use the element.
+            # Index in bounds, can try to use the element.
             item['five_years_ago'] = item['hist'].iloc[i]
             if not math.isnan(item['five_years_ago']["Close"]):
                 #This is success.  Set the values and return.
                 item['price_5y_ago'] = item['five_years_ago']["Close"]
                 item['date_5y_ago'] = item['hist'].index[i].strftime("%Y-%m-%d")
+                item['history_index_used'] = i
                 break
             else:
                 #Next.
                 i += 1
         else:
-            #Index blown. Just use whatever.
-            item['price_5y_ago'] = item['five_years_ago']["Close"]
-            item['date_5y_ago'] = item['five_years_ago'].strftime("%Y-%m-%d")
+            # Index blown.  Corrupt the fields and and let the errors cause
+            # trouble downstream.
+            item['price_5y_ago'] = None
+            item['date_5y_ago'] = None
             break
 
-#    item['five_years_ago'] = item['hist'].iloc[0]
-#    item['price_5y_ago'] = item['five_years_ago']["Close"]
-    #print(item['five_years_ago'])
-#    item['date_5y_ago'] = item['hist'].index[0].strftime("%Y-%m-%d")
     if "shortName" not in item['ticker'].info:
         item['ticker'].info['shortName'] = ""
 
@@ -1154,6 +1156,46 @@ def assign_record_from_ticker(ticker, item):
 
     item['app5y'] = item['current_price']/item['price_5y_ago'] - 1.0
 
+    # Calculate the 5Y price appreciation data that will be
+    # used for HTML.  If anything is NaN, just count the returns as 0.
+    if math.isnan(item['current_price']) or math.isnan(item['price_5y_ago']):
+        #In this case, the 5y appreciation is 0.
+        item['app5y_polished_float'] = 0.0
+        item['app5y_polished_string'] = "Could not be calculated"
+        item['app1y_polished_float'] = 0.0
+        item['app1y_polished_string'] = "0.0%"
+    else:
+        item['app5y_polished_float'] = item['current_price'] / item['price_5y_ago']
+        item['app5y_polished_string'] = f"{round((item['app5y_polished_float'] - 1) * 100, 2):.2f}%"
+        item['app1y_polished_float'] = item['app5y_polished_float'] ** 0.2 - 1.0
+        item['app1y_polished_string'] = f"{round(item['app1y_polished_float'] * 100, 2):.2f}%"
+
+    # Calculate the dividend_yield.  There are two fields returned by Yfinance, yield and
+    # dividendYield.  yield is in absolute units, but dividendYield is in percentage.
+    # For some stocks, one or the other is 0.  Take the larger of the two.  dividendYield
+    # will be in absolute units.
+    if math.isnan(item['ticker'].info['yield']):
+        item['dividendYield'] = 0.0
+    else:
+        item['dividendYield'] = item['ticker'].info['yield']
+
+    if math.isnan(item['ticker'].info['dividendYield']):
+        pass #Do nothing--can't use the value.
+    else:
+        if (item['ticker'].info['dividendYield'] / 100.0) > item['dividendYield']:
+            #dividendYield is larger--use that.
+            item['dividendYield'] = item['ticker'].info['dividendYield'] / 100.0
+        else:
+            pass #Do nothing--yield is bigger.
+
+    # Calculate the total annual yield sort key.
+    item['total_annual_yield_sort_key_float'] = item['dividendYield'] + item['app1y_polished_float']
+    item['total_annual_yield_sort_key_string'] = f"{round(item['total_annual_yield_sort_key_float'] * 100, 2):.2f}%"
+    #print(item['total_annual_yield_sort_key_string'])
+
+    #break
+
+
 def write_html_preamble(in_f, in_title):
     in_f.write("<!DOCTYPE html>\n")
     in_f.write("<html>\n")
@@ -1165,60 +1207,60 @@ def write_html_postamble(in_f):
     in_f.write("</html>\n")
 
 def write_return_table_preamble(in_f, in_title):
-    in_f.write("<table border=\"1\">\n")
+    bg_color = "lightgreen"
+
+    in_f.write("<table border=\"1\" align=\"center\">\n")
     in_f.write("<tr align=\"center\">\n")
-    in_f.write("<td colspan=\"8\">\n")
+    in_f.write("<td colspan=\"8\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write(in_title + "\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
     in_f.write("</tr>\n")
 
-    in_f.write("<tr>\n")
-
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write("Symbol\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write("Description\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write("Price\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
-    in_f.write("5-Year Appreciation\n")
+    in_f.write("5 Year App.\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
-    in_f.write("1-Year Appreciation\n")
+    in_f.write("1 Year App. (5th Root of 5 Year App.)\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
-    in_f.write("Annual Yield\n")
+    in_f.write("Annual Dividend and Other Yield\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
-    in_f.write("Total Annual Return\n")
+    in_f.write("Total<br>Annual Return\n")
     in_f.write("</b>\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write("Remarks\n")
     in_f.write("</b>\n")
@@ -1227,13 +1269,20 @@ def write_return_table_preamble(in_f, in_title):
     in_f.write("</tr>\n")
 
 def write_return_table_row(in_f, in_item):
+    if in_item['total_annual_yield_sort_key_float'] >= 0.12:
+        bg_color = "lightgreen"
+    elif in_item['total_annual_yield_sort_key_float'] >= 0.0:
+        bg_color = "lightblue"
+    else:
+        bg_color = "pink"
+
     in_f.write("<tr>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(f"{in_item['ticker'].ticker}\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     if len(in_item['ticker'].info['longName']) > 0:
         in_f.write(f"{in_item['ticker'].info['longName']}\n")
     elif len(in_item['ticker'].info['shortName']) > 0:
@@ -1242,28 +1291,40 @@ def write_return_table_row(in_f, in_item):
         in_f.write("Unknown")
     in_f.write("</td>\n")
 
-    in_f.write("<td align=\"right\">\n")
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(f"${in_item['current_price']:.2f}\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td align=\"right\">\n")
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(in_item['app5y_polished_string'] + "\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td align=\"right\">\n")
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(in_item['app1y_polished_string'] + "\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td align=\"right\">\n")
-    in_f.write(str(round(in_item['dividendYield'] * 100, 2)) + "%\n")
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write(f"{round(in_item['dividendYield'] * 100, 2):.2f}" + "%\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td align=\"right\">\n")
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(in_item['total_annual_yield_sort_key_string'] + "\n")
     in_f.write("</td>\n")
 
-    in_f.write("<td>\n")
-    in_f.write("Remarks\n")
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<i>quoteType:</i>&nbsp;" + html.escape(in_item['ticker'].info['quoteType'], quote=True) + "\n")
+    in_f.write("<br>\n")
+    in_f.write("<i>Price 5 years ago:</i>&nbsp;" + html.escape(str(in_item['price_5y_ago']), quote=True)
+               + " on " + html.escape(str(in_item['date_5y_ago']), quote=True) + "\n")
+    in_f.write("<br>\n")
+    in_f.write("<i>category:</i>&nbsp;" + html.escape(in_item['category'], quote=True) + "\n")
+    in_f.write("<br>\n")
+    if "longBusinessSummary" in in_item['ticker'].info:
+        temp = str(in_item['ticker'].info['longBusinessSummary'])
+    else:
+        temp = "Not available."
+    temp = temp.encode("ascii", errors="ignore").decode("ascii")
+    in_f.write("<i>longBusinessSummary:</i>&nbsp;" + html.escape(temp, quote=True) + "\n")
     in_f.write("</td>\n")
 
     in_f.write("</tr>\n")
@@ -1271,70 +1332,130 @@ def write_return_table_row(in_f, in_item):
 def write_return_table_postamble(in_f):
     in_f.write("</table>\n")
 
+def write_dotd_table_preamble(in_f, in_title):
+    bg_color = "lightgreen"
+
+    in_f.write("<table border=\"1\" align=\"center\">\n")
+    in_f.write("<tr align=\"center\">\n")
+
+    in_f.write("<td colspan=\"5\" style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<b>\n")
+    in_f.write(in_title + "\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+    in_f.write("</tr>\n")
+
+    in_f.write("<tr>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<b>\n")
+    in_f.write("Number\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<b>\n")
+    in_f.write("Symbol\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<b>\n")
+    in_f.write("Description\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<b>\n")
+    in_f.write("Price\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<b>\n")
+    in_f.write("Dividend Yield\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("</tr>\n")
+
+def write_dotd_table_row(in_f, in_item, in_human_index):
+    if in_human_index <= 5:
+        bg_color = "lightgreen"
+    elif in_human_index <= 10:
+        bg_color = "lightblue"
+    else:
+        bg_color = "lightgray"
+
+    in_f.write("<tr>\n")
+
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write(f"{in_human_index}\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write(f"{in_item['ticker'].ticker}\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    if len(in_item['ticker'].info['longName']) > 0:
+        in_f.write(f"{in_item['ticker'].info['longName']}\n")
+    elif len(in_item['ticker'].info['shortName']) > 0:
+        in_f.write(f"{in_item['ticker'].info['shortName']}\n")
+    else:
+        in_f.write("Unknown")
+    in_f.write("</td>\n")
+
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write(f"${in_item['current_price']:.2f}\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write(f"{round(in_item['dividendYield'] * 100, 2):.2f}" + "%\n")
+    in_f.write("</td>\n")
+
+    in_f.write("</tr>\n")
+
+def write_dotd_table_postamble(in_f):
+    in_f.write("</table>\n")
+
+
 # =====================================================================================
 
-# More fully populate the items using Yahoo Finance.  Some Entries may still be NaN
-# if Yahoo Finance doesn't have them for whatever reason.
+# Populate the potential investment entries from Yahoo Finance, and print what is
+# obtained to the console.
 for stock in stocks_etfs_funds:
     assign_record_from_ticker(stock['symbol'], stock)
     print_stock_etf_fund_rec_to_console(stock)
     #break
 
-# Calculate the 5Y price appreciation data that will be
-# used for HTML.  If anything is NaN, just count the returns as 0.
-for stock in stocks_etfs_funds:
-    if math.isnan(stock['current_price']) or math.isnan(stock['price_5y_ago']):
-        #In this case, the 5y appreciation is 0.
-        stock['app5y_polished_float'] = 0.0
-        stock['app5y_polished_string'] = "Could not be calculated"
-        stock['app1y_polished_float'] = 0.0
-        stock['app1y_polished_string'] = "0.0%"
-    else:
-        stock['app5y_polished_float'] = stock['current_price'] / stock['price_5y_ago']
-        stock['app5y_polished_string'] = f"{round((stock['app5y_polished_float'] - 1) * 100, 2)}%"
-        stock['app1y_polished_float'] = stock['app5y_polished_float'] ** 0.2 - 1.0
-        stock['app1y_polished_string'] = f"{round(stock['app1y_polished_float'] * 100, 2)}%"
-
-    #
-    # Calculate the dividend_yield.  There are two fields returned by Yfinance, yield and
-    # dividendYield.  yield is in absolute units, but dividendYield is in percentage.
-    # For some stocks, one or the other is 0.  Take the larger of the two.  dividendYield
-    # will be in absolute units.
-    if math.isnan(stock['ticker'].info['yield']):
-        stock['dividendYield'] = 0.0
-    else:
-        stock['dividendYield'] = stock['ticker'].info['yield']
-
-    if math.isnan(stock['ticker'].info['dividendYield']):
-        pass #Do nothing--can't use the value.
-    else:
-        if (stock['ticker'].info['dividendYield'] / 100.0) > stock['dividendYield']:
-            #dividendYield is larger--use that.
-            stock['dividendYield'] = stock['ticker'].info['dividendYield'] / 100.0
-        else:
-            pass #Do nothing--yield is bigger.
-
-    # Calculate the total annual yield sort key.
-    stock['total_annual_yield_sort_key_float'] = stock['dividendYield'] + stock['app1y_polished_float']
-    stock['total_annual_yield_sort_key_string'] = f"{round(stock['total_annual_yield_sort_key_float'] * 100, 2)}%"
-    #print(stock['total_annual_yield_sort_key_string'])
-    #break
-
-#Sort the list.
+# Sort the list of potential investments.
 stocks_etfs_funds.sort(key=lambda x: x['total_annual_yield_sort_key_float'], reverse=True)
+
+# Populate the DJIA Components from Yahoo finance, and print what is obtained to the
+# console.
+for stock in djia_stocks:
+    assign_record_from_ticker(stock['symbol'], stock)
+    print_stock_etf_fund_rec_to_console(stock)
+
+# Sort by dividend yield.  The stock price is already built into this, as the yield is
+# a percentage rather than an absolute dollar amount per share.
+djia_stocks.sort(key=lambda x: x['dividendYield'], reverse=True)
 
 #Open up an HTML file to output data to.
 with open("stock_etf_fund_data.html", "w", encoding="ascii") as file:
     write_html_preamble(file, "Stock/ETF/Fund Total Return Analysis, and Dogs of the Dow Analysis")
     write_return_table_preamble(file, "Total Annual Return (Sorted Descending)")
-
     for stock in stocks_etfs_funds:
         write_return_table_row(file, stock)
-
     write_return_table_postamble(file)
-
+    file.write("<br><br>\n")
+    write_dotd_table_preamble(file, "DJIA Stocks Sorted by Dividend Yield")
+    human_index = 1
+    for stock in djia_stocks:
+        write_dotd_table_row(file, stock, human_index)
+        human_index += 1
+    write_dotd_table_postamble(file)
     write_html_postamble(file)
 
-#     file.write("Hello, world!\n")
-#     file.write("This is a second line.")
 
