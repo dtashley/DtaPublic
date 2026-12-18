@@ -5,8 +5,8 @@
 # to determine which ones might be the most suitable for inclusion or
 # heavier weighting in Dave Ashley's portfolio (*).  The list to be considered is
 # embedded in the script.  The script also determines which stocks from the DJIA
-# components are likely to be (**) the Dogs of the Dow, based on the past 12 months of
-# dividend data and current stock price.
+# components are likely to be (**) the Dogs of the Dow, based on the dividend yield
+# provied by Yfinance.
 # --------------------------------------------------------------------------------------------------
 # This script is provided under The Unlicense (<https://unlicense.org>), reproduced below.
 # --------------------------------------------------------------------------------------------------
@@ -35,7 +35,10 @@
 #
 # For more information, please refer to <https://unlicense.org>
 # --------------------------------------------------------------------------------------------------
-#
+# Neither this script nor the output of the script constitute investment advice.
+# The output of this script may contain errors; due to errors in the script, errors
+# in the data provided by Yfinance, or errors in the Python interpreter or computing
+# environment.
 # --------------------------------------------------------------------------------------------------
 # NOTES:
 # (*)     : My (Dave Ashley's) naive assessment is that the rate of return for the
@@ -46,10 +49,16 @@
 #           correct Dogs of the Dow selection criteria.  This script and the methodology
 #           are not investment advice.
 # --------------------------------------------------------------------------------------------------
+import datetime
 import html
 import math
 import yfinance as yf
 
+# The list and the category are manually updated.  This essentially represents a list
+# of investments to obtain data for from Yfinance.  Only symbol and category are used
+# (instead, similar information is obtained from Yfinance).  description and remarks
+# came from a Word document containing manually collected data that was the starting
+# point for this script, which is why they aren't used.
 stocks_etfs_funds =  \
         [
             {
@@ -1044,6 +1053,8 @@ stocks_etfs_funds =  \
             }
         ]
 
+# The DJIA list is manually maintained.  The script does not detect if the DJIA
+# components change.
 djia_stocks =   [
                     {"symbol": "MMM",  "description": "3M Company"},
                     {"symbol": "AXP",  "description": "American Express Company"},
@@ -1077,35 +1088,48 @@ djia_stocks =   [
                     {"symbol": "WMT",  "description": "Walmart Inc."}
                 ]
 
-def print_stock_etf_fund_rec_to_console(item):
-    print(item['ticker'].ticker)
-    print(item['ticker'].info)
-    print(item['ticker'].info['shortName'])
-    print(item['ticker'].info['longName'])
-    print(item['ticker'].info['yield'])
-    print(item['ticker'].info['dividendYield'])
-    print(item['ticker'].info['legalType'])
 
-    print(item['ticker'].info['quoteType'])
-
-    print(f"Price on {item['date_5y_ago']}: ${item['price_5y_ago']:.2f}")
-    print(item['five_years_ago'])
-
-    #Note to self: can probably proceed this way and repeat until non-Nan value.
-    print(len(item['hist']))
-#    print(item['hist'].iloc[1])
-#    print(item['hist'].iloc[2])
-#    print(item['hist'].iloc[3])
-
-    print(item['current_price'])
-    print(item['app5y'])
+# Prints a separator line to the console.
+def print_console_separator():
     print("----------")
+
+
+# Prints an individual stock table row to the console, after augmentation with
+# data from Yfinance.
+def print_stock_etf_fund_rec_to_console(item):
+    print("['ticker']:", item['ticker'].ticker)
+    print("['ticker'].info:", item['ticker'].info)
+    print("['ticker'].info['shortName']:", item['ticker'].info['shortName'])
+    print("['ticker'].info['longName']:", item['ticker'].info['longName'])
+    print("['ticker'].info['yield']:", item['ticker'].info['yield'])
+    print("['ticker'].info['dividendYield']:", item['ticker'].info['dividendYield'])
+    print("['ticker'].info['legalType']:", item['ticker'].info['legalType'])
+    print("['ticker'].info['quoteType']:", item['ticker'].info['quoteType'])
+    print("Number of history records:", len(item['hist']))
+    print("History index used:", item['history_index_used'])
+    print(f"Price on {item['date_5y_ago']}: ${item['price_5y_ago']:.4f}")
+    print("['current_price']:", item['current_price'])
+    print("['app5y']:", item['app5y'])
+    print("['app5y_polished_float']:", item['app5y_polished_float'])
+    print("['app5y_polished_string']:", item['app5y_polished_string'])
+    print("['app1y_polished_float']:", item['app1y_polished_float'])
+    print("['app1y_polished_string']:", item['app1y_polished_string'])
+
+    print_console_separator()
 
 
 # Assigns the record from yFinance and conditions fields.
 def assign_record_from_ticker(ticker, item):
     item['ticker'] = yf.Ticker(ticker)
-    item['hist'] = item['ticker'].history(period="5y")
+
+    # "auto_adjust=False" is required.  Without it, the historical quotes
+    # obtained 5 years back are low, and different than charts at Yahoo
+    # and Fidelity, leading to larger appreciation statistics.
+    # I don't understand the full scope of what adjustment does or why
+    # the difference.
+    #
+    # See https://github.com/ranaroussi/yfinance/issues/2302
+    item['hist'] = item['ticker'].history(period="5y", auto_adjust=False)
 
     item['current_price'] = item['ticker'].fast_info["last_price"]
 
@@ -1126,6 +1150,8 @@ def assign_record_from_ticker(ticker, item):
             if not math.isnan(item['five_years_ago']["Close"]):
                 #This is success.  Set the values and return.
                 item['price_5y_ago'] = item['five_years_ago']["Close"]
+                #print("*****")
+                #print(item['price_5y_ago'])
                 item['date_5y_ago'] = item['hist'].index[i].strftime("%Y-%m-%d")
                 item['history_index_used'] = i
                 break
@@ -1195,18 +1221,20 @@ def assign_record_from_ticker(ticker, item):
 
     #break
 
-
-def write_html_preamble(in_f, in_title):
+# Writes the standard start of the HTML file.
+def write_html_preamble(in_f, in_title, in_date_time_string):
     in_f.write("<!DOCTYPE html>\n")
     in_f.write("<html>\n")
     in_f.write("  <head>\n")
-    in_f.write("    <title>" + in_title + "</title>\n")
+    in_f.write("    <title>" + in_title + " (" + in_date_time_string + ")</title>\n")
     in_f.write("  </head>\n")
 
+# Writes the standard end of the HTML file.
 def write_html_postamble(in_f):
     in_f.write("</html>\n")
 
-def write_return_table_preamble(in_f, in_title):
+# Writes the standard start of the sorted returns table.
+def write_return_table_preamble(in_f, in_title, in_date_time_string, in_disclaimer_html):
     bg_color = "lightgreen"
 
     in_f.write("<table border=\"1\" align=\"center\">\n")
@@ -1215,6 +1243,10 @@ def write_return_table_preamble(in_f, in_title):
     in_f.write("<b>\n")
     in_f.write(in_title + "\n")
     in_f.write("</b>\n")
+    in_f.write("<br><br>\n")
+    in_f.write("Generated at " + in_date_time_string + ".\n")
+    in_f.write("<br><br>\n")
+    in_f.write(in_disclaimer_html + "\n")
     in_f.write("</td>\n")
     in_f.write("</tr>\n")
 
@@ -1268,6 +1300,7 @@ def write_return_table_preamble(in_f, in_title):
 
     in_f.write("</tr>\n")
 
+# Writes a standard returns table row.
 def write_return_table_row(in_f, in_item):
     if in_item['total_annual_yield_sort_key_float'] >= 0.12:
         bg_color = "lightgreen"
@@ -1314,9 +1347,18 @@ def write_return_table_row(in_f, in_item):
     in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<i>quoteType:</i>&nbsp;" + html.escape(in_item['ticker'].info['quoteType'], quote=True) + "\n")
     in_f.write("<br>\n")
-    in_f.write("<i>Price 5 years ago:</i>&nbsp;" + html.escape(str(in_item['price_5y_ago']), quote=True)
+    in_f.write("<i>Price 5 years ago:</i>&nbsp;" + html.escape(f"{round(in_item['price_5y_ago'], 4):.4f}", quote=True)
                + " on " + html.escape(str(in_item['date_5y_ago']), quote=True) + "\n")
     in_f.write("<br>\n")
+
+    if "fundFamily" in in_item['ticker'].info:
+        in_f.write("<i>fundFamily:</i>&nbsp;" + html.escape(in_item['ticker'].info['fundFamily'], quote=True) + "\n")
+        in_f.write("<br>\n")
+
+    if "sector" in in_item['ticker'].info:
+        in_f.write("<i>sector:</i>&nbsp;" + html.escape(in_item['ticker'].info['sector'], quote=True) + "\n")
+        in_f.write("<br>\n")
+
     in_f.write("<i>category:</i>&nbsp;" + html.escape(in_item['category'], quote=True) + "\n")
     in_f.write("<br>\n")
     if "longBusinessSummary" in in_item['ticker'].info:
@@ -1329,10 +1371,12 @@ def write_return_table_row(in_f, in_item):
 
     in_f.write("</tr>\n")
 
+# Writes the end of the standard returns table.
 def write_return_table_postamble(in_f):
     in_f.write("</table>\n")
 
-def write_dotd_table_preamble(in_f, in_title):
+# Writes the start of the Dogs of the Dow table.
+def write_dotd_table_preamble(in_f, in_title, in_date_time_string, in_disclaimer_html):
     bg_color = "lightgreen"
 
     in_f.write("<table border=\"1\" align=\"center\">\n")
@@ -1342,6 +1386,10 @@ def write_dotd_table_preamble(in_f, in_title):
     in_f.write("<b>\n")
     in_f.write(in_title + "\n")
     in_f.write("</b>\n")
+    in_f.write("<br><br>\n")
+    in_f.write("Generated at " + in_date_time_string + ".\n")
+    in_f.write("<br><br>\n")
+    in_f.write(in_disclaimer_html + "\n")
     in_f.write("</td>\n")
     in_f.write("</tr>\n")
 
@@ -1379,6 +1427,7 @@ def write_dotd_table_preamble(in_f, in_title):
 
     in_f.write("</tr>\n")
 
+# Writes a row in the Dogs of the Dow table.
 def write_dotd_table_row(in_f, in_item, in_human_index):
     if in_human_index <= 5:
         bg_color = "lightgreen"
@@ -1416,18 +1465,32 @@ def write_dotd_table_row(in_f, in_item, in_human_index):
 
     in_f.write("</tr>\n")
 
+# Writes the standard end of the Dogs of the Dow table.
 def write_dotd_table_postamble(in_f):
     in_f.write("</table>\n")
 
 
 # =====================================================================================
+# Set the disclaimer.
+disclaimer_html = ('This page was produced by a Python script, '
+'<i>20261217_stock_etf_suitability_analysis.py</i>, provided under '
+'<a href=\"https://unlicense.org/\">The Unlicense</a>.  The script that '
+'created this output is provided '
+'&quot;AS IS&quot;, without warranty of any kind. This output '
+'does not constitute investment advice, and may contain errors.')
+
+# Obtain a single date-time string.  That way, the date/time emitted everywhere is the
+# same.
+now = datetime.datetime.now()
+date_time_string = now.strftime("%Y-%m-%d %H:%M:%S")
+print("Date/time string obtained: ", date_time_string)
+print_console_separator()
 
 # Populate the potential investment entries from Yahoo Finance, and print what is
 # obtained to the console.
 for stock in stocks_etfs_funds:
     assign_record_from_ticker(stock['symbol'], stock)
     print_stock_etf_fund_rec_to_console(stock)
-    #break
 
 # Sort the list of potential investments.
 stocks_etfs_funds.sort(key=lambda x: x['total_annual_yield_sort_key_float'], reverse=True)
@@ -1444,18 +1507,16 @@ djia_stocks.sort(key=lambda x: x['dividendYield'], reverse=True)
 
 #Open up an HTML file to output data to.
 with open("stock_etf_fund_data.html", "w", encoding="ascii") as file:
-    write_html_preamble(file, "Stock/ETF/Fund Total Return Analysis, and Dogs of the Dow Analysis")
-    write_return_table_preamble(file, "Total Annual Return (Sorted Descending)")
+    write_html_preamble(file, "Stock/ETF/Fund Total Return Analysis, and Dogs of the Dow Analysis", date_time_string)
+    write_return_table_preamble(file, "Total Annual Return (Sorted Descending)", date_time_string, disclaimer_html)
     for stock in stocks_etfs_funds:
         write_return_table_row(file, stock)
     write_return_table_postamble(file)
     file.write("<br><br>\n")
-    write_dotd_table_preamble(file, "DJIA Stocks Sorted by Dividend Yield")
+    write_dotd_table_preamble(file, "DJIA Stocks Sorted by Dividend Yield", date_time_string, disclaimer_html)
     human_index = 1
     for stock in djia_stocks:
         write_dotd_table_row(file, stock, human_index)
         human_index += 1
     write_dotd_table_postamble(file)
     write_html_postamble(file)
-
-
