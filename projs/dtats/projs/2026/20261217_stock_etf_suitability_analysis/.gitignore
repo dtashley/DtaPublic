@@ -7,3 +7,4 @@ dataSources.local.xml
 .venv/
 venv/
 env/
+stock_etf_fund_data.html

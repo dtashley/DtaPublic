@@ -47,8 +47,10 @@
 #           are not investment advice.
 # --------------------------------------------------------------------------------------------------
 import yfinance as yf
+import math
 
-etfs =  [
+stocks_etfs_funds =  \
+        [
             {
                 'symbol':      'NOBL',
                 'description': 'Proshares S&P 500 Dividend Aristocrats ETF',
@@ -590,6 +592,12 @@ etfs =  [
                 'category':    'Index::Large Cap'
             },
             {
+                'symbol':      'FSLBX',
+                'description': 'Fidelity Select Brokerage and Investment Management',
+                'remarks':     '',
+                'category':    'Sector::Brokerage and Investment Services'
+            },
+            {
                 'symbol':      'XLC',
                 'description': 'State Street Com Svc Sel SPDR ETF',
                 'remarks':     '',
@@ -944,6 +952,12 @@ etfs =  [
                 'category':    'Sector::Technology'
             },
             {
+                'symbol':      'MSI',
+                'description': 'Motorola Solutions Inc.',
+                'remarks':     '',
+                'category':    'Sector::Technology'
+            },
+            {
                 'symbol':      'FUTY',
                 'description': 'Fidelity MSCI Utilities Index ETF',
                 'remarks':     'Seeks to match MSCI USA IMI Utilities Index.',
@@ -1062,40 +1076,220 @@ djia_stocks =   [
                     {"symbol": "WMT",  "description": "Walmart Inc."}
                 ]
 
-for stock in etfs:
-    ticker = yf.Ticker(stock["symbol"])
-    hist = ticker.history(period="5y")
+def print_stock_etf_fund_rec_to_console(item):
+    print(item['ticker'].ticker)
+    print(item['ticker'].info)
+    print(item['ticker'].info['shortName'])
+    print(item['ticker'].info['longName'])
+    print(item['ticker'].info['yield'])
+    print(item['ticker'].info['dividendYield'])
+    print(item['ticker'].info['legalType'])
 
-    current_price = ticker.fast_info["last_price"]
+    print(item['ticker'].info['quoteType'])
 
-    five_years_ago = hist.iloc[0]
-    price_5y_ago = five_years_ago["Close"]
-    date_5y_ago = hist.index[0].strftime("%Y-%m-%d")
+    print(f"Price on {item['date_5y_ago']}: ${item['price_5y_ago']:.2f}")
+    print(item['five_years_ago'])
 
-    print(ticker.ticker)
-    if "shortName" in ticker.info:
-        print(ticker.info['shortName'])
-    if "longName" in ticker.info:
-        print(ticker.info['longName'])
-    info = ticker.info
-    print(info)
-    if "yield" in ticker.info:
-        print(ticker.info['yield'])
-    if "dividendYield" in ticker.info:
-        print(ticker.info['dividendYield'])
-    if "legalType" in ticker.info:
-        print(ticker.info['legalType'])
-    print(ticker.info['quoteType'])
+    #Note to self: can probably proceed this way and repeat until non-Nan value.
+    print(len(item['hist']))
+#    print(item['hist'].iloc[1])
+#    print(item['hist'].iloc[2])
+#    print(item['hist'].iloc[3])
 
-    print(f"Price on {date_5y_ago}: ${price_5y_ago:.2f}")
-
-    print(current_price)
-    print(current_price/price_5y_ago)
-
+    print(item['current_price'])
+    print(item['app5y'])
     print("----------")
 
+def assign_record_from_ticker(ticker, item):
+    item['ticker'] = yf.Ticker(ticker)
+    item['hist'] = item['ticker'].history(period="5y")
+
+    item['current_price'] = item['ticker'].fast_info["last_price"]
+
+    item['five_years_ago'] = item['hist'].iloc[0]
+    item['price_5y_ago'] = item['five_years_ago']["Close"]
+    #print(item['five_years_ago'])
+    item['date_5y_ago'] = item['hist'].index[0].strftime("%Y-%m-%d")
+    if "shortName" not in item['ticker'].info:
+        item['ticker'].info['shortName'] = ""
+
+    if "longName" not in item['ticker'].info:
+        item['ticker'].info['longName'] = ""
+
+    if "yield" not in item['ticker'].info:
+        item['ticker'].info['yield'] = 0.0
+
+    if "dividendYield" not in item['ticker'].info:
+        item['ticker'].info['dividendYield'] = 0.0
+
+    if "legalType" not in item['ticker'].info:
+        item['ticker'].info['legalType'] = ""
+
+    item['app5y'] = item['current_price']/item['price_5y_ago'] - 1.0
+
+def write_html_preamble(in_f, in_title):
+    in_f.write("<!DOCTYPE html>\n")
+    in_f.write("<html>\n")
+    in_f.write("  <head>\n")
+    in_f.write("    <title>" + in_title + "</title>\n")
+    in_f.write("  </head>\n")
+
+def write_html_postamble(in_f):
+    in_f.write("</html>\n")
+
+def write_return_table_preamble(in_f, in_title):
+    in_f.write("<table border=\"1\">\n")
+    in_f.write("<tr align=\"center\">\n")
+    in_f.write("<td colspan=\"8\">\n")
+    in_f.write("<b>\n")
+    in_f.write(in_title + "\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+    in_f.write("</tr>\n")
+
+    in_f.write("<tr>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("Symbol\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("Description\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("Price\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("5-Year Appreciation\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("1-Year Appreciation\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("Annual Yield\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("Total Annual Return\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("<b>\n")
+    in_f.write("Remarks\n")
+    in_f.write("</b>\n")
+    in_f.write("</td>\n")
+
+    in_f.write("</tr>\n")
+
+def write_return_table_row(in_f, in_item):
+    in_f.write("<tr>\n")
+
+    in_f.write("<td>\n")
+    in_f.write(f"{in_item['ticker'].ticker}\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    if len(in_item['ticker'].info['longName']) > 0:
+        in_f.write(f"{in_item['ticker'].info['longName']}\n")
+    elif len(in_item['ticker'].info['shortName']) > 0:
+        in_f.write(f"{in_item['ticker'].info['shortName']}\n")
+    else:
+        in_f.write("Unknown")
+    in_f.write("</td>\n")
+
+    in_f.write("<td align=\"right\">\n")
+    in_f.write(f"${in_item['current_price']:.2f}\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td align=\"right\">\n")
+    in_f.write(in_item['app5y_polished_string'] + "\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td align=\"right\">\n")
+    in_f.write(in_item['app1y_polished_string'] + "\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td align=\"right\">\n")
+    in_f.write(str(round(in_item['ticker'].info['yield'] * 100, 2)) + "%\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td align=\"right\">\n")
+    in_f.write(in_item['total_annual_yield_sort_key_string'] + "\n")
+    in_f.write("</td>\n")
+
+    in_f.write("<td>\n")
+    in_f.write("Remarks\n")
+    in_f.write("</td>\n")
+
+    in_f.write("</tr>\n")
+
+def write_return_table_postamble(in_f):
+    in_f.write("</table>\n")
+
+# =====================================================================================
+
+# More fully populate the items using Yahoo Finance.  Some Entries may still be NaN
+# if Yahoo Finance doesn't have them for whatever reason.
+for stock in stocks_etfs_funds:
+    assign_record_from_ticker(stock['symbol'], stock)
+    print_stock_etf_fund_rec_to_console(stock)
     #break
 
-#x = ticker.dividends
+# Calculate the 5Y price appreciation data that will be
+# used for HTML.  If anything is NaN, just count the returns as 0.
+for stock in stocks_etfs_funds:
+    if math.isnan(stock['current_price']) or math.isnan(stock['price_5y_ago']):
+        #In this case, the 5y appreciation is 0.
+        stock['app5y_polished_float'] = 0.0
+        stock['app5y_polished_string'] = "Could not be calculated"
+        stock['app1y_polished_float'] = 0.0
+        stock['app1y_polished_string'] = "0.0%"
+    else:
+        stock['app5y_polished_float'] = stock['current_price'] / stock['price_5y_ago']
+        stock['app5y_polished_string'] = f"{round((stock['app5y_polished_float'] - 1) * 100, 2)}%"
+        stock['app1y_polished_float'] = stock['app5y_polished_float'] ** 0.2 - 1.0
+        stock['app1y_polished_string'] = f"{round(stock['app1y_polished_float'] * 100, 2)}%"
 
-#print(x)
+    #
+    # Calculate the total annual yield sort key.
+    stock['total_annual_yield_sort_key_float'] = stock['ticker'].info['yield'] + stock['app1y_polished_float']
+    stock['total_annual_yield_sort_key_string'] = f"{round(stock['total_annual_yield_sort_key_float'] * 100, 2)}%"
+    #print(stock['total_annual_yield_sort_key_string'])
+    #break
+
+#Sort the list.
+stocks_etfs_funds.sort(key=lambda x: x['total_annual_yield_sort_key_float'], reverse=True)
+
+#Open up an HTML file to output data to.
+with open("stock_etf_fund_data.html", "w", encoding="ascii") as file:
+    write_html_preamble(file, "Stock/ETF/Fund Total Return Analysis, and Dogs of the Dow Analysis")
+    write_return_table_preamble(file, "Total Annual Return (Sorted Descending)")
+
+    for stock in stocks_etfs_funds:
+        write_return_table_row(file, stock)
+
+    write_return_table_postamble(file)
+
+    write_html_postamble(file)
+
+#     file.write("Hello, world!\n")
+#     file.write("This is a second line.")
+
