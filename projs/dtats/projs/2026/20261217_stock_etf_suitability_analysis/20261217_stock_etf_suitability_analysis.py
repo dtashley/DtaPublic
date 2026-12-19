@@ -49,6 +49,7 @@
 #           correct Dogs of the Dow selection criteria.  This script and the methodology
 #           are not investment advice.
 # --------------------------------------------------------------------------------------------------
+import copy
 import datetime
 import html
 import math
@@ -62,15 +63,15 @@ import yfinance as yf
 stocks_etfs_funds =  \
         [
             {
-                'symbol':      'NOBL',
-                'description': 'Proshares S&P 500 Dividend Aristocrats ETF',
-                'remarks':     'S&P 500 stocks with dividend growth.',
-                'category':    'Dividend::Equity'
-            },
-            {
                 'symbol':      'DGRO',
                 'description': 'iShares Core Dividend Growth ETF',
                 'remarks':     'U.S. equities with dividend growth.',
+                'category':    'Dividend::Equity'
+            },
+            {
+                'symbol':      'DON',
+                'description': 'Wisdomtree US Midcap Dividend Fund',
+                'remarks':     'Seeks to track the WisdomTree U.S. MidCap Dividend Index.',
                 'category':    'Dividend::Equity'
             },
             {
@@ -84,6 +85,18 @@ stocks_etfs_funds =  \
                 'symbol':      'FDVV',
                 'description': 'Fidelity High Dividend ETF',
                 'remarks':     'Seeks to match Fidelity High Dividend Index.',
+                'category':    'Dividend::Equity'
+            },
+            {
+                'symbol':      'FVD',
+                'description': 'First Trust Value Line Dividend Index Fund',
+                'remarks':     'Seeks to track the Value Line Dividend Index.',
+                'category':    'Dividend::Equity'
+            },
+            {
+                'symbol':      'NOBL',
+                'description': 'Proshares S&P 500 Dividend Aristocrats ETF',
+                'remarks':     'S&P 500 stocks with dividend growth.',
                 'category':    'Dividend::Equity'
             },
             {
@@ -107,6 +120,12 @@ stocks_etfs_funds =  \
                 'category':    'Dividend::Equity'
             },
             {
+                'symbol':      'SWDSX',
+                'description': 'Schwab Dividend Equity',
+                'remarks':     'Seeks income and capital appreciation.',
+                'category':    'Dividend::Equity'
+            },
+            {
                 'symbol':      'VIG',
                 'description': 'Vanguard Dividend Appreciation ETF',
                 'remarks':     'Seeks to track the S&P U.S. Dividend Growers Index.',
@@ -116,18 +135,6 @@ stocks_etfs_funds =  \
                 'symbol':      'VYM',
                 'description': 'Vanguard High Dividend Yield ETF',
                 'remarks':     'Seeks to track the FTSE High Dividend Yield Index.',
-                'category':    'Dividend::Equity'
-            },
-            {
-                'symbol':      'DON',
-                'description': 'Wisdomtree US Midcap Dividend Fund',
-                'remarks':     'Seeks to track the WisdomTree U.S. MidCap Dividend Index.',
-                'category':    'Dividend::Equity'
-            },
-            {
-                'symbol':      'FVD',
-                'description': 'First Trust Value Line Dividend Index Fund',
-                'remarks':     'Seeks to track the Value Line Dividend Index.',
                 'category':    'Dividend::Equity'
             },
             {
@@ -255,6 +262,12 @@ stocks_etfs_funds =  \
                 'category':    'Growth::General Equity'
             },
             {
+                'symbol':      'SWANX',
+                'description': 'Schwab Core Equity',
+                'remarks':     'Seeks long-term capital growth.',
+                'category':    'Growth::General Equity'
+            },
+            {
                 'symbol':      'TMFC',
                 'description': 'Motley Fool 100 Index ETF',
                 'remarks':     'Seeks to track the Motley Fool 100 Index.',
@@ -337,6 +350,18 @@ stocks_etfs_funds =  \
                 'description': 'Schwab US Large-Cap Growth ETF',
                 'remarks':     'Seeks to track total return of Dow Jones U.S. Large-Cap '
                                'Growth Total Stock Market Index.',
+                'category':    'Growth::Large-Cap'
+            },
+            {
+                'symbol':      'SWLGX',
+                'description': 'Schwab US Large-Cap Growth Idx',
+                'remarks':     'Seeks to track the Russell 1000 Growth Index.',
+                'category':    'Growth::Large-Cap'
+            },
+            {
+                'symbol':      'SWLSX',
+                'description': 'Schwab Large-Cap Growth',
+                'remarks':     'Seeks long-term capital growth.',
                 'category':    'Growth::Large-Cap'
             },
             {
@@ -525,10 +550,22 @@ stocks_etfs_funds =  \
                 'category':    'Index::S&P 500'
             },
             {
+                'symbol':      'SWPPX',
+                'description': 'Schwab S&P 500 Index',
+                'remarks':     'Seeks to track S&P 500 Index.',
+                'category':    'Index::S&P 500'
+            },
+            {
                 'symbol':      'VOO',
                 'description': 'Vanguard S&P 500 ETF',
                 'remarks':     '',
                 'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'SNXFX',
+                'description': 'Schwab 1000 Index',
+                'remarks':     'Seeks to track the Schwab 1000 Index.',
+                'category':    'Index::Schwab 1000'
             },
             {
                 'symbol':      'RSPA',
@@ -545,7 +582,13 @@ stocks_etfs_funds =  \
             {
                 'symbol':      'SCHA',
                 'description': 'Schwab US Small-Cap ETF',
-                'remarks':     'Seeks to track Dow Jones US Small-Cap Total Stock Market Index.',
+                'remarks':     'Seeks to track the Dow Jones US Small-Cap Total Stock Market Index.',
+                'category':    'Index::Small Cap'
+            },
+            {
+                'symbol':      'SFSNX',
+                'description': 'Schwab US Small Company Idx',
+                'remarks':     'Seeks to track the RAFI Fundamental High Liquidity US Small Index.',
                 'category':    'Index::Small Cap'
             },
             {
@@ -561,8 +604,14 @@ stocks_etfs_funds =  \
                 'category':    'Index::Small Cap'
             },
             {
-                'symbol':      'SCHM',
-                'description': 'Schwab US Mid-Cap ETF',
+                'symbol':      'SLPIX',
+                'description': 'Profunds Small Cap Inv',
+                'remarks':     'Seeks to track the Russell 2000® Index.',
+                'category':    'Index::Small Cap'
+            },
+            {
+                'symbol':      'FSMD',
+                'description': 'Fidelity Small-Mid Multifactor ETF',
                 'remarks':     '',
                 'category':    'Index::Mid Cap'
             },
@@ -573,8 +622,20 @@ stocks_etfs_funds =  \
                 'category':    'Index::Mid Cap'
             },
             {
+                'symbol':      'MDPIX',
+                'description': 'Profunds Mid-Cap Inv',
+                'remarks':     'Seeks to track the S&P MidCap 400.',
+                'category':    'Index::Mid Cap'
+            },
+            {
                 'symbol':      'MDY',
                 'description': 'State Street SPDR S&P Midcap 400 ETF Trust',
+                'remarks':     '',
+                'category':    'Index::Mid Cap'
+            },
+            {
+                'symbol':      'SCHM',
+                'description': 'Schwab US Mid-Cap ETF',
                 'remarks':     '',
                 'category':    'Index::Mid Cap'
             },
@@ -585,32 +646,8 @@ stocks_etfs_funds =  \
                 'category':    'Index::Mid Cap'
             },
             {
-                'symbol':      'FSMD',
-                'description': 'Fidelity Small-Mid Multifactor ETF',
-                'remarks':     '',
-                'category':    'Index::Mid Cap'
-            },
-            {
-                'symbol':      'IJH',
-                'description': 'iShares Core S&P Mid-Cap ETF',
-                'remarks':     '',
-                'category':    'Index::Mid Cap'
-            },
-            {
                 'symbol':      'FELC',
                 'description': 'Fidelity Enhanced Large Cap Core ETF',
-                'remarks':     '',
-                'category':    'Index::Large Cap'
-            },
-            {
-                'symbol':      'MGC',
-                'description': 'Vanguard Morningstar Mega Cap ETF',
-                'remarks':     '',
-                'category':    'Index::Large Cap'
-            },
-            {
-                'symbol':      'VV',
-                'description': 'Vanguard Morningstar Large-Cap ETF',
                 'remarks':     '',
                 'category':    'Index::Large Cap'
             },
@@ -621,8 +658,26 @@ stocks_etfs_funds =  \
                 'category':    'Index::Large Cap'
             },
             {
+                'symbol':      'MGC',
+                'description': 'Vanguard Morningstar Mega Cap ETF',
+                'remarks':     '',
+                'category':    'Index::Large Cap'
+            },
+            {
                 'symbol':      'SCHX',
                 'description': 'Schwab U.S. Large-Cap ETF',
+                'remarks':     '',
+                'category':    'Index::Large Cap'
+            },
+            {
+                'symbol':      'SFLNX',
+                'description': 'Schwab Fundamental U.S. Large Company Index',
+                'remarks':     'Seeks to track the RAFI Fundamental High Liquidity US Large Index.',
+                'category':    'Index::Large Cap'
+            },
+            {
+                'symbol':      'VV',
+                'description': 'Vanguard Morningstar Large-Cap ETF',
                 'remarks':     '',
                 'category':    'Index::Large Cap'
             },
@@ -693,6 +748,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Emerging Markets'
             },
             {
+                'symbol':      'SFENX',
+                'description': 'Schwab Fundamental Emerging Markets Eq Idx',
+                'remarks':     'Seeks to track the RAFI Fundamental High Liquidity Emerging Markets Index.',
+                'category':    'Sector::Emerging Markets'
+            },
+            {
                 'symbol':      'FENY',
                 'description': 'Fidelity MSCI Energy Index ETF',
                 'remarks':     '',
@@ -723,9 +784,33 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Energy'
             },
             {
+                'symbol':      'BNS',
+                'description': 'Bank of Nova Scotia',
+                'remarks':     'Provides banking products in Canada, the United States, and other countries.',
+                'category':    'Sector::Financial'
+            },
+            {
+                'symbol':      'BRK-B',
+                'description': 'Berkshire Hathaway, Inc.',
+                'remarks':     'Engages in the insurance, freight rail transportation, and utility businesses.',
+                'category':    'Sector::Financial'
+            },
+            {
+                'symbol':      'FIDSX',
+                'description': 'Fidelity Select Financials Portfolio',
+                'remarks':     'Investing primarily in companies that provide financial services to consumers and industry.',
+                'category':    'Sector::Financial'
+            },
+            {
                 'symbol':      'FNCL',
                 'description': 'Fidelity MSCI Financials Index ETF',
                 'remarks':     'Seeks to track the MSCI USA IMI Financials 25/50 Index.',
+                'category':    'Sector::Financial'
+            },
+            {
+                'symbol':      'RSPF',
+                'description': 'Invesco S&P 500 Equal Weight Financials ETF',
+                'remarks':     'Seeks to track the S&P 500 Equal Weight Financials Index.',
                 'category':    'Sector::Financial'
             },
             {
@@ -740,18 +825,6 @@ stocks_etfs_funds =  \
                 'description': 'State Street Financial Sle Sec SPDR ETF',
                 'remarks':     'Seeks to track the Financial Select Sector Index (am not aware '
                                'of this index--may be proprietary).',
-                'category':    'Sector::Financial'
-            },
-            {
-                'symbol':      'RSPF',
-                'description': 'Invesco S&P 500 Equal Weight Financials ETF',
-                'remarks':     'Seeks to track the S&P 500 Equal Weight Financials Index.',
-                'category':    'Sector::Financial'
-            },
-            {
-                'symbol':      'FIDSX',
-                'description': 'Fidelity Select Financials Portfolio',
-                'remarks':     'Investing primarily in companies that provide financial services to consumers and industry.',
                 'category':    'Sector::Financial'
             },
             {
@@ -861,6 +934,30 @@ stocks_etfs_funds =  \
                 'symbol':      'SCHY',
                 'description': 'Schwab International Dividend Equity ETF',
                 'remarks':     '',
+                'category':    'Sector::International'
+            },
+            {
+                'symbol':      'SFILX',
+                'description': 'Schwab Fundamental Intl Sm Eq Idx',
+                'remarks':     'Seeks to track the RAFI Fundamental High Liquidity Developed ex US Small Index.',
+                'category':    'Sector::International'
+            },
+            {
+                'symbol':      'SFNNX',
+                'description': 'Schwab Fundamental International Equity Index Fund',
+                'remarks':     'Seeks to track the RAFI Fundamental High Liquidity Developed ex US Large Index.',
+                'category':    'Sector::International'
+            },
+            {
+                'symbol':      'SICNX',
+                'description': 'Schwab International Core Equity',
+                'remarks':     'Seeks long-term capital growth.',
+                'category':    'Sector::International'
+            },
+            {
+                'symbol':      'SWISX',
+                'description': 'Schwab International Index',
+                'remarks':     'Seeks to track the MSCI EAFE Index.',
                 'category':    'Sector::International'
             },
             {
@@ -979,6 +1076,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Semiconductors'
             },
             {
+                'symbol':      'TXN',
+                'description': 'Texas Instruments Inc.',
+                'remarks':     'Designs, manufactures, and sells semiconductors to electronics designers and manufacturers.',
+                'category':    'Sector::Semiconductors'
+            },
+            {
                 'symbol':      'XSW',
                 'description': 'State Street SPDR S&P Software & Services ETF',
                 'remarks':     'Seeks to track performance of the S&P Software & '
@@ -1071,40 +1174,58 @@ stocks_etfs_funds =  \
                 'category':    'Value::S&P 500'
             },
             {
+                'symbol':      'SVPIX',
+                'description': 'Profunds Small Cap Value Inv',
+                'remarks':     'Seeks to track the S&P SmallCap 600 Value Index.',
+                'category':    'Value::Small Cap'
+            },
+            {
                 'symbol':      'VBR',
                 'description': 'Vanguard Morningstar Small-Cap Value ETF',
                 'remarks':     '',
-                'category':    'Value::Small-Cap'
+                'category':    'Value::Small Cap'
             },
             {
                 'symbol':      'VOE',
                 'description': 'Vanguard Morningstar Mid-Cap Value ETF',
                 'remarks':     '',
-                'category':    'Value::Small-Cap'
+                'category':    'Value::Small Cap'
+            },
+            {
+                'symbol':      'MLPIX',
+                'description': 'Profunds Mid Cap Value Inv',
+                'remarks':     'Seeks to track the S&P MidCap 400 Value Index.',
+                'category':    'Value::Mid Cap'
             },
             {
                 'symbol':      'FELV',
                 'description': 'Fidelity Enhanced Large Cap Value ETF',
                 'remarks':     '',
-                'category':    'Value::Large-Cap'
+                'category':    'Value::LargeCap'
             },
             {
                 'symbol':      'FFLV',
                 'description': 'Fidelity Fundamental Large Cap Value ETF',
                 'remarks':     '',
-                'category':    'Value::Large-Cap'
+                'category':    'Value::Large Cap'
             },
             {
                 'symbol':      'MGV',
                 'description': 'Vanguard Morningstar Mega Cap Value ETF',
                 'remarks':     '',
-                'category':    'Value::Large-Cap'
+                'category':    'Value::Large Cap'
             },
             {
                 'symbol':      'SCHV',
                 'description': 'Schwab U.S. Large-Cap Value ETF',
                 'remarks':     '',
-                'category':    'Value::Large-Cap'
+                'category':    'Value::Large Cap'
+            },
+            {
+                'symbol':      'SWLVX',
+                'description': 'Schwab U.S. Large-Cap Value Index',
+                'remarks':     'Seeks to track the Russell 1000 Value Index.',
+                'category':    'Value::Large Cap'
             }
         ]
 
@@ -1289,7 +1410,7 @@ def write_html_postamble(in_f):
     in_f.write("</html>\n")
 
 # Writes the standard start of the sorted returns table.
-def write_return_table_preamble(in_f, in_title, in_date_time_string, in_disclaimer_html):
+def write_return_table_preamble(in_f, in_table, in_title, in_date_time_string, in_disclaimer_html):
     bg_color = "lightgreen"
 
     in_f.write("<table border=\"1\" align=\"center\">\n")
@@ -1304,6 +1425,8 @@ def write_return_table_preamble(in_f, in_title, in_date_time_string, in_disclaim
     in_f.write(in_disclaimer_html + "\n")
     in_f.write("</td>\n")
     in_f.write("</tr>\n")
+
+    write_return_table_toc(in_f, in_table)
 
     in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
@@ -1381,7 +1504,7 @@ def write_return_table_row(in_f, in_item, in_human_number, in_n_items):
     in_f.write("</td>\n")
 
     in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
-    in_f.write(f"{in_item['ticker'].ticker}\n")
+    in_f.write(f"<p id=\"rt_{in_item['ticker'].ticker}\">{in_item['ticker'].ticker}</p>\n")
     in_f.write("</td>\n")
 
     in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
@@ -1438,6 +1561,45 @@ def write_return_table_row(in_f, in_item, in_human_number, in_n_items):
     in_f.write("<i>longBusinessSummary:</i>&nbsp;" + html.escape(temp, quote=True) + "\n")
     in_f.write("</td>\n")
 
+    in_f.write("</tr>\n")
+
+# Writes the cell at top of the returns table giving bookmarks to all the tickers.
+# I've found that having the navigation is helpful.
+def write_return_table_toc(in_f, in_table):
+    bg_color = "lightgreen"
+
+    #Iterate through the table, collecting the tickers, total return, and item number.
+    number_of_tickers = len(in_table)
+    toc_list = []
+    human_item_no = 1
+    for stock in in_table:
+        record_to_append = {
+                              "ticker" : stock['ticker'].ticker,
+                              "total_ret_string" : stock['total_annual_yield_sort_key_string'],
+                              "item_number" : human_item_no
+                           }
+        toc_list.append(copy.deepcopy(record_to_append))
+        human_item_no += 1
+
+    #Sort the list.  Defaults are fine.
+    toc_list.sort(key=lambda x: x['ticker'])
+
+    #Emit the links.
+    in_f.write("<tr>\n")
+    in_f.write("<td colspan=\"9\" align=\"center\" style=\"background-color: " + bg_color + ";\">\n")
+
+    in_f.write("<b>Links, with total annual return:</b>&nbsp;\n")
+
+    first = True
+    for item in toc_list:
+        if not first:
+            in_f.write(", \n")
+        #Note: Item number currently not used--it made the list of links too busy.
+        #in_f.write(f"<a href=\"#rt_{item['ticker']}\">{item['ticker']}</a>&nbsp;({item['total_ret_string']}, {item['item_number']}/{number_of_tickers})")
+        in_f.write(f"<a href=\"#rt_{item['ticker']}\">{item['ticker']}</a>&nbsp;({item['total_ret_string']})")
+        first = False
+
+    in_f.write("</td>\n")
     in_f.write("</tr>\n")
 
 # Writes the end of the standard returns table.
@@ -1577,7 +1739,7 @@ djia_stocks.sort(key=lambda x: x['dividendYield'], reverse=True)
 #Open up an HTML file to output data to.
 with open("stock_etf_fund_data.html", "w", encoding="ascii") as file:
     write_html_preamble(file, "Stock/ETF/Fund Total Return Analysis, and Dogs of the Dow Analysis", date_time_string)
-    write_return_table_preamble(file, "Total Annual Return (Sorted Descending)", date_time_string, disclaimer_html)
+    write_return_table_preamble(file, stocks_etfs_funds,"Total Annual Return (Sorted Descending)", date_time_string, disclaimer_html)
     human_index = 1
     for stock in stocks_etfs_funds:
         write_return_table_row(file, stock, human_index, len(stocks_etfs_funds))
