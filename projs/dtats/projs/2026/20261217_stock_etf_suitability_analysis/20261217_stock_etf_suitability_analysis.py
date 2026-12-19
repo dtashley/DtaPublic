@@ -309,6 +309,24 @@ stocks_etfs_funds =  \
                 'category':    'Growth::Mid-Cap'
             },
             {
+                'symbol':      'FFLC',
+                'description': 'Fidelity Fundamantal Large Cap Core ETF',
+                'remarks':     'Long term growth of capital, large cap equities.',
+                'category':    'Growth::Large-Cap'
+            },
+            {
+                'symbol':      'FFLG',
+                'description': 'Fidelity Fundamental Large Cap Growth ETF',
+                'remarks':     'Seeks long-term capital appreciation.',
+                'category':    'Growth::Large-Cap'
+            },
+            {
+                'symbol':      'LGILX',
+                'description': 'Schwab Large Cap Growth Opportunities Fund',
+                'remarks':     'Seeks to track the CRSP US Mega Cap Growth Index.',
+                'category':    'Growth::Large-Cap'
+            },
+            {
                 'symbol':      'MGK',
                 'description': 'Vanguard Morningstar Mega Cap Growth ETF',
                 'remarks':     'Seeks to track the CRSP US Mega Cap Growth Index.',
@@ -319,18 +337,6 @@ stocks_etfs_funds =  \
                 'description': 'Schwab US Large-Cap Growth ETF',
                 'remarks':     'Seeks to track total return of Dow Jones U.S. Large-Cap '
                                'Growth Total Stock Market Index.',
-                'category':    'Growth::Large-Cap'
-            },
-            {
-                'symbol':      'FFLC',
-                'description': 'Fidelity Fundamantal Large Cap Core ETF',
-                'remarks':     'Long term growth of capital, large cap equities.',
-                'category':    'Growth::Large-Cap'
-            },
-            {
-                'symbol':      'FFLG',
-                'description': 'Fidelity Fundamental Large Cap Growth ETF',
-                'remarks':     '',
                 'category':    'Growth::Large-Cap'
             },
             {
@@ -356,6 +362,12 @@ stocks_etfs_funds =  \
             {
                 'symbol':      'IVW',
                 'description': 'iShares S&P 500 Growth ETF',
+                'remarks':     'Seeks to track the investment results of the S&P 500 Growth Index.',
+                'category':    'Growth::S&P 500'
+            },
+            {
+                'symbol':      'LGPIX',
+                'description': 'ProFunds Large Cap Growth Fund Investor Class',
                 'remarks':     'Seeks to track the investment results of the S&P 500 Growth Index.',
                 'category':    'Growth::S&P 500'
             },
@@ -483,20 +495,26 @@ stocks_etfs_funds =  \
                 'category':    'Index::S&P 100'
             },
             {
+                'symbol':      'BLPIX',
+                'description': 'ProFunds Bull Fund Investor Class',
+                'remarks':     'Seeks to track the S&P 500 Index.',
+                'category':    'Index::S&P 500'
+            },
+            {
                 'symbol':      'IVV',
                 'description': 'iShares Core S&P 500 ETF',
                 'remarks':     '',
                 'category':    'Index::S&P 500'
             },
             {
-                'symbol':      'SPY',
-                'description': 'State Street SPDR S&P 500 ETF Trust',
+                'symbol':      'RSP',
+                'description': 'Invesco S&P 500 Equal Weight ETF',
                 'remarks':     '',
                 'category':    'Index::S&P 500'
             },
             {
-                'symbol':      'RSP',
-                'description': 'Invesco S&P 500 Equal Weight ETF',
+                'symbol':      'SPY',
+                'description': 'State Street SPDR S&P 500 ETF Trust',
                 'remarks':     '',
                 'category':    'Index::S&P 500'
             },
@@ -1039,6 +1057,12 @@ stocks_etfs_funds =  \
                 'description': 'iShares Russell 2000 Value ETF',
                 'remarks':     '',
                 'category':    'Value::Russell 2000'
+            },
+            {
+                'symbol':      'LVPIX',
+                'description': 'ProFunds Large Cap Value Fund Investor Class',
+                'remarks':     'Seeks to track the S&P 500 Value Index.',
+                'category':    'Value::S&P 500'
             },
             {
                 'symbol':      'VOOV',
