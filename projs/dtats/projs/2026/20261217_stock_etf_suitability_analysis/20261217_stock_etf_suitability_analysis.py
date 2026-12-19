@@ -41,7 +41,7 @@
 # environment.
 # --------------------------------------------------------------------------------------------------
 # NOTES:
-# (*)     : My (Dave Ashley's) naive assessment is that the rate of return for the
+# (*)     : A possibly naive assessment is that the rate of return for the
 #           past 5 years might be a reasonable indication of probable future
 #           performance.  The underlying assumptions may be flawed, and this script
 #           and the methodology are not investment advice.
@@ -138,18 +138,6 @@ stocks_etfs_funds =  \
                 'category':    'Dividend::Equity'
             },
             {
-                'symbol':      'FBND',
-                'description': 'Fidelity Total Bond ETF',
-                'remarks':     '',
-                'category':    'Income::Bond'
-            },
-            {
-                'symbol':      'IEF',
-                'description': 'iShares 7-10 Year Treasury Bond ETF',
-                'remarks':     '',
-                'category':    'Income::Bond'
-            },
-            {
                 'symbol':      'ANGL',
                 'description': 'Vaneck Fallen Angel High Yield Bond ETF',
                 'remarks':     '',
@@ -162,14 +150,26 @@ stocks_etfs_funds =  \
                 'category':    'Income::Bond'
             },
             {
-                'symbol':      'IFLN',
-                'description': 'Invesco Bloomberg Enhanced Fallen Angels ETF',
+                'symbol':      'FBND',
+                'description': 'Fidelity Total Bond ETF',
                 'remarks':     '',
                 'category':    'Income::Bond'
             },
             {
                 'symbol':      'FDHY',
                 'description': 'Fidelity Enhanced High Yield ETF',
+                'remarks':     '',
+                'category':    'Income::Bond'
+            },
+            {
+                'symbol':      'IEF',
+                'description': 'iShares 7-10 Year Treasury Bond ETF',
+                'remarks':     '',
+                'category':    'Income::Bond'
+            },
+            {
+                'symbol':      'IFLN',
+                'description': 'Invesco Bloomberg Enhanced Fallen Angels ETF',
                 'remarks':     '',
                 'category':    'Income::Bond'
             },
@@ -186,6 +186,12 @@ stocks_etfs_funds =  \
                 'category':    'Income::Bond'
             },
             {
+                'symbol':      'SCYB',
+                'description': 'Schwab High Yield Bond ETF',
+                'remarks':     '',
+                'category':    'Income::Bond'
+            },
+            {
                 'symbol':      'SJNK',
                 'description': 'State Street SPDR Bloomberg Short Term High Yield Bond ETF',
                 'remarks':     '',
@@ -198,24 +204,11 @@ stocks_etfs_funds =  \
                 'category':    'Income::Bond'
             },
             {
-                'symbol':      'SCYB',
-                'description': 'Schwab High Yield Bond ETF',
-                'remarks':     '',
-                'category':    'Income::Bond'
-            },
-            {
                 'symbol':      'FYEE',
                 'description': 'Fidelity Yield Enhanced Equity ETF',
                 'remarks':     'Seeks income while preserving opportunities for '
                                'capitalappreciation.Some derivatives usage, so Fidelity required '
                                'designated investments agreement.',
-                'category':    'Income::Stocks'
-            },
-            {
-                'symbol':      'RSPA',
-                'description': 'Invesco S&P 500 Equal Weight Income Advantage ETF',
-                'remarks':     'Seeks total return through current income and long-term '
-                               'growth of capital.  Utilizes equities plus options.',
                 'category':    'Income::Stocks'
             },
             {
@@ -233,20 +226,18 @@ stocks_etfs_funds =  \
                 'category':    'Income::Stocks'
             },
             {
-                'symbol':      'UTG',
-                'description': 'Reaves Utility Income Closed Fund',
-                'remarks':     'Seeks to provide a high level of after-tax income and '
-                               'total return consisting primarily of tax-advantaged dividend income '
-                               'and capital appreciation.  Mostly preferred stocks in utility '
-                               'industry,with some options, both defensive and speculative.',
-                'category':    'Income::Stocks'
-            },
-            {
                 'symbol':      'QQA',
                 'description': 'Invesco QQQ Income Advantage ETF',
                 'remarks':     'Seeks total return through current income and long-term '
                                'growth of capital.  Uses options as part of the strategy.  May be '
                                'higher risk than typical.',
+                'category':    'Income::Stocks'
+            },
+            {
+                'symbol':      'RSPA',
+                'description': 'Invesco S&P 500 Equal Weight Income Advantage ETF',
+                'remarks':     'Seeks total return through current income and long-term '
+                               'growth of capital.  Utilizes equities plus options.',
                 'category':    'Income::Stocks'
             },
             {
@@ -256,9 +247,32 @@ stocks_etfs_funds =  \
                 'category':    'Income::Stocks'
             },
             {
+                'symbol':      'UTG',
+                'description': 'Reaves Utility Income Closed Fund',
+                'remarks':     'Seeks to provide a high level of after-tax income and '
+                               'total return consisting primarily of tax-advantaged dividend income '
+                               'and capital appreciation.  Mostly preferred stocks in utility '
+                               'industry,with some options, both defensive and speculative.',
+                'category':    'Income::Stocks'
+            },
+            {
+                'symbol':      'FAMRX',
+                'description': 'Fidelity Asset Manager 85%',
+                'remarks':     'Seeks to maximize total return over the long term by allocating its '
+                               'assets among stocks, bonds, short-term instruments, and other investments.',
+                'category':    'Growth::General Equity'
+            },
+            {
                 'symbol':      'FMAG',
                 'description': 'Fidelity Magellan ETF',
                 'remarks':     'Growth.',
+                'category':    'Growth::General Equity'
+            },
+            {
+                'symbol':      'ILCG',
+                'description': 'iShares Morningstar Growth ETF',
+                'remarks':     'Seeks to track investment results of the Morningstar USLarge-CapBroad '
+                               'Growth Index.',
                 'category':    'Growth::General Equity'
             },
             {
@@ -286,20 +300,6 @@ stocks_etfs_funds =  \
                 'symbol':      'VUG',
                 'description': 'Vanguard Morningstar Growth ETF',
                 'remarks':     'CRSP US Large Cap Growth Index.',
-                'category':    'Growth::General Equity'
-            },
-            {
-                'symbol':      'ILCG',
-                'description': 'iShares Morningstar Growth ETF',
-                'remarks':     'Seeks to track investment results of the Morningstar USLarge-CapBroad '
-                               'Growth Index.',
-                'category':    'Growth::General Equity'
-            },
-            {
-                'symbol':      'FAMRX',
-                'description': 'Fidelity Asset Manager 85%',
-                'remarks':     'Seeks to maximize total return over the long term by allocating its '
-                               'assets among stocks, bonds, short-term instruments, and other investments.',
                 'category':    'Growth::General Equity'
             },
             {
@@ -421,18 +421,6 @@ stocks_etfs_funds =  \
                 'category':    'Growth::S&P 500'
             },
             {
-                'symbol':      'VTI',
-                'description': 'Vanguard Morningstar Total Stock Market ETF',
-                'remarks':     'Seeks to track the CRSP US Total Market Index.',
-                'category':    'Index::Total Market'
-            },
-            {
-                'symbol':      'FVAL',
-                'description': 'Fidelity Value Factor ETF',
-                'remarks':     'Stocks in Fidelity U.S. Value Factor Index.',
-                'category':    'Index::Total Market'
-            },
-            {
                 'symbol':      'FDLO',
                 'description': 'Fidelity Low Volatility Factor ETF',
                 'remarks':     'Seeks to track the Fidelity U.S. Low Volatility Factor Index.',
@@ -443,6 +431,12 @@ stocks_etfs_funds =  \
                 'description': 'Schwab Fundamental U.S. Broad Market ETF',
                 'remarks':     'Seeks to track an index that measures the performance of '
                                'U.S.-based companies based on their fundamental size and weight.',
+                'category':    'Index::Total Market'
+            },
+            {
+                'symbol':      'FVAL',
+                'description': 'Fidelity Value Factor ETF',
+                'remarks':     'Stocks in Fidelity U.S. Value Factor Index.',
                 'category':    'Index::Total Market'
             },
             {
@@ -477,113 +471,16 @@ stocks_etfs_funds =  \
                 'category':    'Index::Total Market'
             },
             {
-                'symbol':      'DIA',
-                'description': 'State Street SPDR Dow Jones Industrial Average ETF Trust',
-                'remarks':     'Seeks to track the DJIA.',
-                'category':    'Index::DJIA'
+                'symbol':      'VTI',
+                'description': 'Vanguard Morningstar Total Stock Market ETF',
+                'remarks':     'Seeks to track the CRSP US Total Market Index.',
+                'category':    'Index::Total Market'
             },
             {
-                'symbol':      'EDOW',
-                'description': 'First Trust Dow 30 Equal Weight ETF',
-                'remarks':     'Seeks to track the DJIA Equal Weight Index.',
-                'category':    'Index::DJIA'
-            },
-            {
-                'symbol':      'IYY',
-                'description': 'iShares Dow Jones U.S. ETF',
-                'remarks':     'Seeks to track the Dow Jones U.S. Index.',
-                'category':    'Index::DJIA'
-            },
-            {
-                'symbol':      'ONEQ',
-                'description': 'Fidelity NASDAQ Composite Index ETF',
-                'remarks':     'Seeks to track the Nasdaq Composite Index.',
-                'category':    'Index::NASDAQ'
-            },
-            {
-                'symbol':      'QQQ',
-                'description': 'Invesco QQQ Trust',
-                'remarks':     'Seeks to track the Nasdaq-100 index.',
-                'category':    'Index::NASDAQ 100'
-            },
-            {
-                'symbol':      'QQQM',
-                'description': 'Invesco Nasdaq 100 ETF',
-                'remarks':     'Seeks to track the Nasdaq-100 index.',
-                'category':    'Index::NASDAQ 100'
-            },
-            {
-                'symbol':      'VTWO',
-                'description': 'Vanguard Russell 2000 ETF',
-                'remarks':     'Seeks to track the Russell 2000 Index.',
-                'category':    'Index::Russell 2000'
-            },
-            {
-                'symbol':      'FMDE',
-                'description': 'Fidelity Enhanced Mid-Cap Core ETF',
-                'remarks':     'Seeks capital appreciation.  Invests at least 80% of assets '
-                               'in common stocks included in the Russell Midcap Index.',
-                'category':    'Index::Russell 2000'
-            },
-            {
-                'symbol':      'OEF',
-                'description': 'iShares S&P 100 ETF',
-                'remarks':     'Seeks to track the S&P 100.',
-                'category':    'Index::S&P 100'
-            },
-            {
-                'symbol':      'BLPIX',
-                'description': 'ProFunds Bull Fund Investor Class',
-                'remarks':     'Seeks to track the S&P 500 Index.',
-                'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'IVV',
-                'description': 'iShares Core S&P 500 ETF',
+                'symbol':      'FESM',
+                'description': 'Fidelity Enhanced Small-Cap Core ETF',
                 'remarks':     '',
-                'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'RSP',
-                'description': 'Invesco S&P 500 Equal Weight ETF',
-                'remarks':     '',
-                'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'SPY',
-                'description': 'State Street SPDR S&P 500 ETF Trust',
-                'remarks':     '',
-                'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'SPYM',
-                'description': 'State Street SPDR Portfolio S&P 500 ETF',
-                'remarks':     '',
-                'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'SWPPX',
-                'description': 'Schwab S&P 500 Index',
-                'remarks':     'Seeks to track S&P 500 Index.',
-                'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'VOO',
-                'description': 'Vanguard S&P 500 ETF',
-                'remarks':     '',
-                'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'SNXFX',
-                'description': 'Schwab 1000 Index',
-                'remarks':     'Seeks to track the Schwab 1000 Index.',
-                'category':    'Index::Schwab 1000'
-            },
-            {
-                'symbol':      'RSPA',
-                'description': 'Invesco S&P 500 Equal Weight Inc ETF',
-                'remarks':     'Some options.  Need to research.',
-                'category':    'Index::S&P 500'
+                'category':    'Index::Small Cap'
             },
             {
                 'symbol':      'IJR',
@@ -607,12 +504,6 @@ stocks_etfs_funds =  \
                 'symbol':      'SWSSX',
                 'description': 'Schwab Small Cap Index',
                 'remarks':     'Seeks to track the Russell 2000 Index.',
-                'category':    'Index::Small Cap'
-            },
-            {
-                'symbol':      'FESM',
-                'description': 'Fidelity Enhanced Small-Cap Core ETF',
-                'remarks':     '',
                 'category':    'Index::Small Cap'
             },
             {
@@ -706,10 +597,113 @@ stocks_etfs_funds =  \
                 'category':    'Index::Large Cap'
             },
             {
-                'symbol':      'FBIOX',
-                'description': 'Fidelity Select Brokerage and Investment Management',
+                'symbol':      'DIA',
+                'description': 'State Street SPDR Dow Jones Industrial Average ETF Trust',
+                'remarks':     'Seeks to track the DJIA.',
+                'category':    'Index::DJIA'
+            },
+            {
+                'symbol':      'EDOW',
+                'description': 'First Trust Dow 30 Equal Weight ETF',
+                'remarks':     'Seeks to track the DJIA Equal Weight Index.',
+                'category':    'Index::DJIA'
+            },
+            {
+                'symbol':      'IYY',
+                'description': 'iShares Dow Jones U.S. ETF',
+                'remarks':     'Seeks to track the Dow Jones U.S. Index.',
+                'category':    'Index::DJIA'
+            },
+            {
+                'symbol':      'ONEQ',
+                'description': 'Fidelity NASDAQ Composite Index ETF',
+                'remarks':     'Seeks to track the Nasdaq Composite Index.',
+                'category':    'Index::NASDAQ'
+            },
+            {
+                'symbol':      'QQQ',
+                'description': 'Invesco QQQ Trust',
+                'remarks':     'Seeks to track the Nasdaq-100 index.',
+                'category':    'Index::NASDAQ 100'
+            },
+            {
+                'symbol':      'QQQM',
+                'description': 'Invesco Nasdaq 100 ETF',
+                'remarks':     'Seeks to track the Nasdaq-100 index.',
+                'category':    'Index::NASDAQ 100'
+            },
+            {
+                'symbol':      'FMDE',
+                'description': 'Fidelity Enhanced Mid-Cap Core ETF',
+                'remarks':     'Seeks capital appreciation.  Invests at least 80% of assets '
+                               'in common stocks included in the Russell Midcap Index.',
+                'category':    'Index::Russell 2000'
+            },
+            {
+                'symbol':      'VTWO',
+                'description': 'Vanguard Russell 2000 ETF',
+                'remarks':     'Seeks to track the Russell 2000 Index.',
+                'category':    'Index::Russell 2000'
+            },
+            {
+                'symbol':      'OEF',
+                'description': 'iShares S&P 100 ETF',
+                'remarks':     'Seeks to track the S&P 100.',
+                'category':    'Index::S&P 100'
+            },
+            {
+                'symbol':      'BLPIX',
+                'description': 'ProFunds Bull Fund Investor Class',
+                'remarks':     'Seeks to track the S&P 500 Index.',
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'IVV',
+                'description': 'iShares Core S&P 500 ETF',
                 'remarks':     '',
-                'category':    'Sector::Brokerage and Investment Services'
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'RSP',
+                'description': 'Invesco S&P 500 Equal Weight ETF',
+                'remarks':     '',
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'RSPA',
+                'description': 'Invesco S&P 500 Equal Weight Inc ETF',
+                'remarks':     'Some options.  Need to research.',
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'SPY',
+                'description': 'State Street SPDR S&P 500 ETF Trust',
+                'remarks':     '',
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'SPYM',
+                'description': 'State Street SPDR Portfolio S&P 500 ETF',
+                'remarks':     '',
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'SWPPX',
+                'description': 'Schwab S&P 500 Index',
+                'remarks':     'Seeks to track S&P 500 Index.',
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'VOO',
+                'description': 'Vanguard S&P 500 ETF',
+                'remarks':     '',
+                'category':    'Index::S&P 500'
+            },
+            {
+                'symbol':      'SNXFX',
+                'description': 'Schwab 1000 Index',
+                'remarks':     'Seeks to track the Schwab 1000 Index.',
+                'category':    'Index::Schwab 1000'
             },
             {
                 'symbol':      'FSLBX',
@@ -718,14 +712,20 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Biotechnology'
             },
             {
-                'symbol':      'XLC',
-                'description': 'State Street Com Svc Sel SPDR ETF',
+                'symbol':      'FBIOX',
+                'description': 'Fidelity Select Brokerage and Investment Management',
                 'remarks':     '',
-                'category':    'Sector::Communication Services'
+                'category':    'Sector::Brokerage and Investment Services'
             },
             {
                 'symbol':      'FCOM',
                 'description': 'Fidelity MSCI Communication Services Index ETF',
+                'remarks':     '',
+                'category':    'Sector::Communication Services'
+            },
+            {
+                'symbol':      'XLC',
+                'description': 'State Street Com Svc Sel SPDR ETF',
                 'remarks':     '',
                 'category':    'Sector::Communication Services'
             },
@@ -784,6 +784,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Energy'
             },
             {
+                'symbol':      'FRNW',
+                'description': 'Fidelity Clean Energy ETF',
+                'remarks':     '',
+                'category':    'Sector::Energy'
+            },
+            {
                 'symbol':      'IXC',
                 'description': 'iShares Global Energy ETF',
                 'remarks':     '',
@@ -799,12 +805,6 @@ stocks_etfs_funds =  \
                 'symbol':      'XLE',
                 'description': 'State Street Energy Select Sector ETF',
                 'remarks':     'Seeks to track the Energy Select Sector Index (the “Index”).',
-                'category':    'Sector::Energy'
-            },
-            {
-                'symbol':      'FRNW',
-                'description': 'Fidelity Clean Energy ETF',
-                'remarks':     '',
                 'category':    'Sector::Energy'
             },
             {
@@ -1015,20 +1015,14 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Real Estate'
             },
             {
-                'symbol':      'IYR',
-                'description': 'iShares US Real Estate ETF',
-                'remarks':     '',
-                'category':    'Sector::Real Estate'
-            },
-            {
-                'symbol':      'VNQ',
-                'description': 'Vanguard Real Estate ETF',
-                'remarks':     '',
-                'category':    'Sector::Real Estate'
-            },
-            {
                 'symbol':      'INDS',
                 'description': 'Pacer Benchmark Industrial Real Estate Sector ETF',
+                'remarks':     '',
+                'category':    'Sector::Real Estate'
+            },
+            {
+                'symbol':      'IYR',
+                'description': 'iShares US Real Estate ETF',
                 'remarks':     '',
                 'category':    'Sector::Real Estate'
             },
@@ -1041,6 +1035,12 @@ stocks_etfs_funds =  \
             {
                 'symbol':      'PSR',
                 'description': 'Invesco Active U.S. Real Estate Fund',
+                'remarks':     '',
+                'category':    'Sector::Real Estate'
+            },
+            {
+                'symbol':      'VNQ',
+                'description': 'Vanguard Real Estate ETF',
                 'remarks':     '',
                 'category':    'Sector::Real Estate'
             },
@@ -1132,14 +1132,14 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Technology'
             },
             {
-                'symbol':      'RSPT',
-                'description': 'Invesco S&P 500 Equal Weight Technology ETF',
+                'symbol':      'MSI',
+                'description': 'Motorola Solutions Inc.',
                 'remarks':     '',
                 'category':    'Sector::Technology'
             },
             {
-                'symbol':      'MSI',
-                'description': 'Motorola Solutions Inc.',
+                'symbol':      'RSPT',
+                'description': 'Invesco S&P 500 Equal Weight Technology ETF',
                 'remarks':     '',
                 'category':    'Sector::Technology'
             },
@@ -1150,15 +1150,15 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Utilities'
             },
             {
-                'symbol':      'VPU',
-                'description': 'Vanguard Utilities ETF',
-                'remarks':     'Seeks to match MSCI US Investable Market Index Utilities 25/50 index.',
-                'category':    'Sector::Utilities'
-            },
-            {
                 'symbol':      'IDU',
                 'description': 'iShares U.S. Utilities ETF',
                 'remarks':     'Seeks to track Russell 1000 Utilities RIC 22.5/45 Index.',
+                'category':    'Sector::Utilities'
+            },
+            {
+                'symbol':      'VPU',
+                'description': 'Vanguard Utilities ETF',
+                'remarks':     'Seeks to match MSCI US Investable Market Index Utilities 25/50 index.',
                 'category':    'Sector::Utilities'
             },
             {
