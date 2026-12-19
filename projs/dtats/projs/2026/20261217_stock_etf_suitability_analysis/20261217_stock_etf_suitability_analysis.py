@@ -309,6 +309,12 @@ stocks_etfs_funds =  \
                 'category':    'Growth::Blue Chip'
             },
             {
+                'symbol':      'SWSCX',
+                'description': 'Schwab Small-Cap Equity',
+                'remarks':     'Seeks long-term capital growth.',
+                'category':    'Growth::Small-Cap'
+            },
+            {
                 'symbol':      'VBK',
                 'description': 'Vanguard Morningstar Small-Cap Growth ETF',
                 'remarks':     'Seeks to track performance of CRSP US Small Cap GrowthIndex. Recommend '
@@ -452,6 +458,12 @@ stocks_etfs_funds =  \
                 'category':    'Index::Total Market'
             },
             {
+                'symbol':      'SWTSX',
+                'description': 'Schwab Total Stock Market Index',
+                'remarks':     'Seeks to track the total return of the entire U.S. stock market.',
+                'category':    'Index::Total Market'
+            },
+            {
                 'symbol':      'USMV',
                 'description': 'iShares MSCI USA Min Vol Factor ETF',
                 'remarks':     'Seeks to track the MSCI USA Minimum Volatility (USD) Index.',
@@ -592,6 +604,12 @@ stocks_etfs_funds =  \
                 'category':    'Index::Small Cap'
             },
             {
+                'symbol':      'SWSSX',
+                'description': 'Schwab Small Cap Index',
+                'remarks':     'Seeks to track the Russell 2000 Index.',
+                'category':    'Index::Small Cap'
+            },
+            {
                 'symbol':      'FESM',
                 'description': 'Fidelity Enhanced Small-Cap Core ETF',
                 'remarks':     '',
@@ -637,6 +655,12 @@ stocks_etfs_funds =  \
                 'symbol':      'SCHM',
                 'description': 'Schwab US Mid-Cap ETF',
                 'remarks':     '',
+                'category':    'Index::Mid Cap'
+            },
+            {
+                'symbol':      'SWMCX',
+                'description': 'Schwab US Mid-Cap Index',
+                'remarks':     'Seeks to track the Russell Midcap Index',
                 'category':    'Index::Mid Cap'
             },
             {
