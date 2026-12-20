@@ -82,6 +82,12 @@ stocks_etfs_funds =  \
                 'category':    'Dividend::Equity'
             },
             {
+                'symbol':      'FDRR',
+                'description': 'Fidelity Dividend ETF for Rising Rates',
+                'remarks':     'Seeks to match Fidelity Dividend Index for Rising Rates.',
+                'category':    'Dividend::Equity'
+            },
+            {
                 'symbol':      'FDVV',
                 'description': 'Fidelity High Dividend ETF',
                 'remarks':     'Seeks to match Fidelity High Dividend Index.',
@@ -778,6 +784,18 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Emerging Markets'
             },
             {
+                'symbol':      'BGR',
+                'description': 'BlackRock Energy & Resources',
+                'remarks':     'Seeks total return and income through a combination of current income and long-term capital appreciation.',
+                'category':    'Sector::Energy'
+            },
+            {
+                'symbol':      'EPD',
+                'description': 'Enterprise Products Partners L.P.',
+                'remarks':     'Provides midstream energy services to producers and consumers of natural gas, natural gas liquids (NGLs), crude oil, petrochemicals, and refined products.',
+                'category':    'Sector::Energy'
+            },
+            {
                 'symbol':      'FENY',
                 'description': 'Fidelity MSCI Energy Index ETF',
                 'remarks':     '',
@@ -868,6 +886,12 @@ stocks_etfs_funds =  \
                 'symbol':      'ITB',
                 'description': 'iShares US Home Construction ETF',
                 'remarks':     '',
+                'category':    'Sector::Home Construction'
+            },
+            {
+                'symbol':      'MTH',
+                'description': 'Meritage Homes Corporation',
+                'remarks':     'Designs and builds single-family attached and detached homes in the United States.',
                 'category':    'Sector::Home Construction'
             },
             {
@@ -997,6 +1021,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Materials'
             },
             {
+                'symbol':      'NLY',
+                'description': 'Annaly Capital Management, Inc.',
+                'remarks':     'Eengages in the residential mortgage finance business.',
+                'category':    'Sector::Home Mortgage'
+            },
+            {
                 'symbol':      'FTXH',
                 'description': 'First Trust NASDAQ Pharmaceuticals ETF',
                 'remarks':     'Seeks to track the Nasdaq US Smart Pharmaceuticals Index.',
@@ -1051,6 +1081,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::REIT'
             },
             {
+                'symbol':      'EPR',
+                'description': 'EPR Properties REIT',
+                'remarks':     'Specializes in select enduring experiential properties in the real estate industry.',
+                'category':    'Sector::REIT'
+            },
+            {
                 'symbol':      'FRI',
                 'description': 'First Trust S&P REIT Index Fund',
                 'remarks':     '',
@@ -1063,9 +1099,21 @@ stocks_etfs_funds =  \
                 'category':    'Sector::REIT'
             },
             {
+                'symbol':      'MPT',
+                'description': 'Medical Properties Trust, Inc. REIT',
+                'remarks':     'Acquires and develops net-leased hospital facilities.',
+                'category':    'Sector::REIT'
+            },
+            {
                 'symbol':      'SCHH',
                 'description': 'Schwab U.S. REIT ETF',
                 'remarks':     '',
+                'category':    'Sector::REIT'
+            },
+            {
+                'symbol':      'VNO',
+                'description': 'Vornado Realty Trust REIT',
+                'remarks':     'Real estate investment trust with a 26 million square-foot portfolio of premier New York City office, retail and multifamily assets.',
                 'category':    'Sector::REIT'
             },
             {
