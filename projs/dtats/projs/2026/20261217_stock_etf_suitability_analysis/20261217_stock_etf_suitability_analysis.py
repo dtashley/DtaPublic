@@ -253,15 +253,6 @@ stocks_etfs_funds =  \
                 'category':    'Income::Stocks'
             },
             {
-                'symbol':      'UTG',
-                'description': 'Reaves Utility Income Closed Fund',
-                'remarks':     'Seeks to provide a high level of after-tax income and '
-                               'total return consisting primarily of tax-advantaged dividend income '
-                               'and capital appreciation.  Mostly preferred stocks in utility '
-                               'industry,with some options, both defensive and speculative.',
-                'category':    'Income::Stocks'
-            },
-            {
                 'symbol':      'FAMRX',
                 'description': 'Fidelity Asset Manager 85%',
                 'remarks':     'Seeks to maximize total return over the long term by allocating its '
@@ -455,13 +446,6 @@ stocks_etfs_funds =  \
                 'symbol':      'USMV',
                 'description': 'iShares MSCI USA Min Vol Factor ETF',
                 'remarks':     'Seeks to track the MSCI USA Minimum Volatility (USD) Index.',
-                'category':    'Index::Total Market'
-            },
-            {
-                'symbol':      'UTF',
-                'description': 'Cohen & Steers Infrastructure Fund',
-                'remarks':     'Total return with emphasis on income.  Utilities, '
-                               'railroads, airports, other infrastructure elements.',
                 'category':    'Index::Total Market'
             },
             {
@@ -754,12 +738,6 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Emerging Markets'
             },
             {
-                'symbol':      'EPD',
-                'description': 'Enterprise Products Partners L.P.',
-                'remarks':     'Provides midstream energy services to producers and consumers of natural gas, natural gas liquids (NGLs), crude oil, petrochemicals, and refined products.',
-                'category':    'Sector::Energy'
-            },
-            {
                 'symbol':      'FENY',
                 'description': 'Fidelity MSCI Energy Index ETF',
                 'remarks':     '',
@@ -788,12 +766,6 @@ stocks_etfs_funds =  \
                 'description': 'State Street Energy Select Sector ETF',
                 'remarks':     'Seeks to track the Energy Select Sector Index (the “Index”).',
                 'category':    'Sector::Energy'
-            },
-            {
-                'symbol':      'BNS',
-                'description': 'Bank of Nova Scotia',
-                'remarks':     'Provides banking products in Canada, the United States, and other countries.',
-                'category':    'Sector::Financial'
             },
             {
                 'symbol':      'BRK-B',
@@ -850,12 +822,6 @@ stocks_etfs_funds =  \
                 'symbol':      'ITB',
                 'description': 'iShares US Home Construction ETF',
                 'remarks':     '',
-                'category':    'Sector::Home Construction'
-            },
-            {
-                'symbol':      'MTH',
-                'description': 'Meritage Homes Corporation',
-                'remarks':     'Designs and builds single-family attached and detached homes in the United States.',
                 'category':    'Sector::Home Construction'
             },
             {
@@ -1045,21 +1011,9 @@ stocks_etfs_funds =  \
                 'category':    'Sector::REIT'
             },
             {
-                'symbol':      'MPT',
-                'description': 'Medical Properties Trust, Inc. REIT',
-                'remarks':     'Acquires and develops net-leased hospital facilities.',
-                'category':    'Sector::REIT'
-            },
-            {
                 'symbol':      'SCHH',
                 'description': 'Schwab U.S. REIT ETF',
                 'remarks':     '',
-                'category':    'Sector::REIT'
-            },
-            {
-                'symbol':      'VNO',
-                'description': 'Vornado Realty Trust REIT',
-                'remarks':     'Real estate investment trust with a 26 million square-foot portfolio of premier New York City office, retail and multifamily assets.',
                 'category':    'Sector::REIT'
             },
             {
@@ -1116,12 +1070,6 @@ stocks_etfs_funds =  \
             {
                 'symbol':      'IYW',
                 'description': 'iShares U.S. Technology ETF',
-                'remarks':     '',
-                'category':    'Sector::Technology'
-            },
-            {
-                'symbol':      'MSI',
-                'description': 'Motorola Solutions Inc.',
                 'remarks':     '',
                 'category':    'Sector::Technology'
             },
@@ -1422,7 +1370,7 @@ def write_return_table_preamble(in_f, in_table, in_title, in_date_time_string, i
 
     write_return_table_toc(in_f, in_table)
 
-    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<td align=\"center\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write("Number\n")
     in_f.write("</b>\n")
@@ -1493,7 +1441,7 @@ def write_return_table_row(in_f, in_item, in_human_number, in_n_items):
 
     in_f.write("<tr>\n")
 
-    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<td align=\"center\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(str(in_human_number) + " / " + str(in_n_items) + "\n")
     in_f.write("</td>\n")
 
@@ -1620,7 +1568,7 @@ def write_dotd_table_preamble(in_f, in_title, in_date_time_string, in_disclaimer
 
     in_f.write("<tr>\n")
 
-    in_f.write("<td style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<td align=\"center\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write("<b>\n")
     in_f.write("Number\n")
     in_f.write("</b>\n")
@@ -1663,7 +1611,7 @@ def write_dotd_table_row(in_f, in_item, in_human_index):
 
     in_f.write("<tr>\n")
 
-    in_f.write("<td align=\"right\" style=\"background-color: " + bg_color + ";\">\n")
+    in_f.write("<td align=\"center\" style=\"background-color: " + bg_color + ";\">\n")
     in_f.write(f"{in_human_index}\n")
     in_f.write("</td>\n")
 
