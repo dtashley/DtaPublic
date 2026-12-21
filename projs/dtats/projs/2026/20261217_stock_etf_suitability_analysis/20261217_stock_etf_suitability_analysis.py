@@ -346,12 +346,6 @@ stocks_etfs_funds =  \
                 'category':    'Growth::Large-Cap'
             },
             {
-                'symbol':      'LGILX',
-                'description': 'Schwab Large Cap Growth Opportunities Fund',
-                'remarks':     'Seeks to track the CRSP US Mega Cap Growth Index.',
-                'category':    'Growth::Large-Cap'
-            },
-            {
                 'symbol':      'MGK',
                 'description': 'Vanguard Morningstar Mega Cap Growth ETF',
                 'remarks':     'Seeks to track the CRSP US Mega Cap Growth Index.',
@@ -399,12 +393,6 @@ stocks_etfs_funds =  \
             {
                 'symbol':      'IVW',
                 'description': 'iShares S&P 500 Growth ETF',
-                'remarks':     'Seeks to track the investment results of the S&P 500 Growth Index.',
-                'category':    'Growth::S&P 500'
-            },
-            {
-                'symbol':      'LGPIX',
-                'description': 'ProFunds Large Cap Growth Fund Investor Class',
                 'remarks':     'Seeks to track the investment results of the S&P 500 Growth Index.',
                 'category':    'Growth::S&P 500'
             },
@@ -519,12 +507,6 @@ stocks_etfs_funds =  \
                 'category':    'Index::Small Cap'
             },
             {
-                'symbol':      'SLPIX',
-                'description': 'Profunds Small Cap Inv',
-                'remarks':     'Seeks to track the Russell 2000® Index.',
-                'category':    'Index::Small Cap'
-            },
-            {
                 'symbol':      'FSMD',
                 'description': 'Fidelity Small-Mid Multifactor ETF',
                 'remarks':     '',
@@ -534,12 +516,6 @@ stocks_etfs_funds =  \
                 'symbol':      'IJH',
                 'description': 'iShares Core S&P Mod-Cap 400',
                 'remarks':     '',
-                'category':    'Index::Mid Cap'
-            },
-            {
-                'symbol':      'MDPIX',
-                'description': 'Profunds Mid-Cap Inv',
-                'remarks':     'Seeks to track the S&P MidCap 400.',
                 'category':    'Index::Mid Cap'
             },
             {
@@ -609,6 +585,12 @@ stocks_etfs_funds =  \
                 'category':    'Index::DJIA'
             },
             {
+                'symbol':      'DJD',
+                'description': 'Invesco Dow Jones Industrial Average Dividend ETF',
+                'remarks':     'Dividend-heavy DJIA.',
+                'category':    'Index::DJIA'
+            },
+            {
                 'symbol':      'EDOW',
                 'description': 'First Trust Dow 30 Equal Weight ETF',
                 'remarks':     'Seeks to track the DJIA Equal Weight Index.',
@@ -619,6 +601,12 @@ stocks_etfs_funds =  \
                 'description': 'iShares Dow Jones U.S. ETF',
                 'remarks':     'Seeks to track the Dow Jones U.S. Index.',
                 'category':    'Index::DJIA'
+            },
+            {
+                'symbol':      'IQQ',
+                'description': 'iShares Nasdaq 100 ETF',
+                'remarks':     'TBD.',
+                'category':    'Index::NASDAQ'
             },
             {
                 'symbol':      'ONEQ',
@@ -658,12 +646,6 @@ stocks_etfs_funds =  \
                 'category':    'Index::S&P 100'
             },
             {
-                'symbol':      'BLPIX',
-                'description': 'ProFunds Bull Fund Investor Class',
-                'remarks':     'Seeks to track the S&P 500 Index.',
-                'category':    'Index::S&P 500'
-            },
-            {
                 'symbol':      'IVV',
                 'description': 'iShares Core S&P 500 ETF',
                 'remarks':     '',
@@ -694,22 +676,10 @@ stocks_etfs_funds =  \
                 'category':    'Index::S&P 500'
             },
             {
-                'symbol':      'SWPPX',
-                'description': 'Schwab S&P 500 Index',
-                'remarks':     'Seeks to track S&P 500 Index.',
-                'category':    'Index::S&P 500'
-            },
-            {
                 'symbol':      'VOO',
                 'description': 'Vanguard S&P 500 ETF',
                 'remarks':     '',
                 'category':    'Index::S&P 500'
-            },
-            {
-                'symbol':      'SNXFX',
-                'description': 'Schwab 1000 Index',
-                'remarks':     'Seeks to track the Schwab 1000 Index.',
-                'category':    'Index::Schwab 1000'
             },
             {
                 'symbol':      'FSLBX',
@@ -782,12 +752,6 @@ stocks_etfs_funds =  \
                 'description': 'Schwab Fundamental Emerging Markets Eq Idx',
                 'remarks':     'Seeks to track the RAFI Fundamental High Liquidity Emerging Markets Index.',
                 'category':    'Sector::Emerging Markets'
-            },
-            {
-                'symbol':      'BGR',
-                'description': 'BlackRock Energy & Resources',
-                'remarks':     'Seeks total return and income through a combination of current income and long-term capital appreciation.',
-                'category':    'Sector::Energy'
             },
             {
                 'symbol':      'EPD',
@@ -1021,12 +985,6 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Materials'
             },
             {
-                'symbol':      'NLY',
-                'description': 'Annaly Capital Management, Inc.',
-                'remarks':     'Eengages in the residential mortgage finance business.',
-                'category':    'Sector::Home Mortgage'
-            },
-            {
                 'symbol':      'FTXH',
                 'description': 'First Trust NASDAQ Pharmaceuticals ETF',
                 'remarks':     'Seeks to track the Nasdaq US Smart Pharmaceuticals Index.',
@@ -1073,18 +1031,6 @@ stocks_etfs_funds =  \
                 'description': 'Vanguard Real Estate ETF',
                 'remarks':     '',
                 'category':    'Sector::Real Estate'
-            },
-            {
-                'symbol':      'BBRE',
-                'description': 'Jpmorgan Betabuilders MSCI REIT ETF',
-                'remarks':     '',
-                'category':    'Sector::REIT'
-            },
-            {
-                'symbol':      'EPR',
-                'description': 'EPR Properties REIT',
-                'remarks':     'Specializes in select enduring experiential properties in the real estate industry.',
-                'category':    'Sector::REIT'
             },
             {
                 'symbol':      'FRI',
@@ -1145,12 +1091,6 @@ stocks_etfs_funds =  \
                 'symbol':      'SOXQ',
                 'description': 'Invesco PHLX Semiconductor ETF',
                 'remarks':     'Seeks to track the PHLX Semiconductor Index.',
-                'category':    'Sector::Semiconductors'
-            },
-            {
-                'symbol':      'TXN',
-                'description': 'Texas Instruments Inc.',
-                'remarks':     'Designs, manufactures, and sells semiconductors to electronics designers and manufacturers.',
                 'category':    'Sector::Semiconductors'
             },
             {
@@ -1234,22 +1174,10 @@ stocks_etfs_funds =  \
                 'category':    'Value::Russell 2000'
             },
             {
-                'symbol':      'LVPIX',
-                'description': 'ProFunds Large Cap Value Fund Investor Class',
-                'remarks':     'Seeks to track the S&P 500 Value Index.',
-                'category':    'Value::S&P 500'
-            },
-            {
                 'symbol':      'VOOV',
                 'description': 'Vanguard S&P 500 Value ETF',
                 'remarks':     '',
                 'category':    'Value::S&P 500'
-            },
-            {
-                'symbol':      'SVPIX',
-                'description': 'Profunds Small Cap Value Inv',
-                'remarks':     'Seeks to track the S&P SmallCap 600 Value Index.',
-                'category':    'Value::Small Cap'
             },
             {
                 'symbol':      'VBR',
@@ -1262,12 +1190,6 @@ stocks_etfs_funds =  \
                 'description': 'Vanguard Morningstar Mid-Cap Value ETF',
                 'remarks':     '',
                 'category':    'Value::Small Cap'
-            },
-            {
-                'symbol':      'MLPIX',
-                'description': 'Profunds Mid Cap Value Inv',
-                'remarks':     'Seeks to track the S&P MidCap 400 Value Index.',
-                'category':    'Value::Mid Cap'
             },
             {
                 'symbol':      'FELV',
