@@ -1,0 +1,11 @@
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/dataSources
+dataSources.local.xml
+.venv/
+venv/
+env/
+stock_etf_fund_data.html
+*.csv
