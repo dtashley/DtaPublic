@@ -45,6 +45,7 @@
 import copy
 import csv
 import pathlib
+import pprint
 import sys
 
 investment_strategy = [
@@ -74,6 +75,11 @@ investment_strategy = [
                               "equities"    : ["IWD"]
                           },
                           {
+                              # Notes: (1) This would need to be updated each year, as the Dogs of the Dow list changes.
+                              #        (2) https://en.wikipedia.org/wiki/Dogs_of_the_Dow
+                              #        (3) https://www.dogsofthedow.com/
+                              #        (4) See the book by Michael B. O'Higgins, Beating the Dow:
+                              #            https://www.amazon.com/Beating-Revised-Updated-Michael-OHiggins/dp/0066620473
                               "description" : "Dogs of the Dow",
                               "weight"      : 5.0,
                               "equities"    : ["VZ", "NKE", "CVX", "HD", "MCD", "UNH", "MRK", "PG", "IBM", "GS"]
@@ -90,7 +96,7 @@ investment_strategy = [
                           },
                           {
                               "description" : "Broad Market",
-                              "weight"      : 2.0,
+                              "weight"      : 1.0,
                               "equities"    : ["FNDB"]
                           },
                           {
@@ -227,6 +233,7 @@ for weight in weighting:
 weighting = dict(sorted(weighting.items()))
 
 # Print the list of weights.
+print("Equity weights of the ideal portfolio as embedded into this Python script:\n")
 print("Number     Ticker  Weight")
 print("---------  ------  ---------")
 idx = 1
@@ -257,11 +264,450 @@ hline()
 #Process each file.
 for filename in csv_file_list:
     print("Reading:", filename)
-    with open(filename, mode="r", newline="", encoding="utf-8") as file:
-        #To-do, buffer the entire file for further analysis, rather than doing it on the fly.
-        #A list of lists is probably the right construct.
+
+    # utf-8-sig rather than utf-8 used because utf-8-sig removes byte order mark at
+    # start of file.  CSV files from Fidelity and some others have byte order mark.
+    with open(filename, mode="r", newline="", encoding="utf-8-sig") as file:
+        # Clear list from previous iteration.
+        csv_line_list = []
+
+        # Start reading sequence.
         reader = csv.reader(file)
+
+        #Form a list of rows, with each row being a list (list of lists).
         for row in reader:
-            print(row)  # e.g., ['Alice', '30', 'Engineer']
+            csv_line_list.append(copy.deepcopy(row))
+        print(f"{len(csv_line_list)} rows read.")
+
+        # Done with the open file, can let it close.  This happens automatically
+        # when the "with" block is exited.
+
+    # Try to categorize the file based on distinguishing characteristics.  Every
+    # brokerage house seems to do it slightly differently.  Are looking to infer or
+    # extract:
+    #   a)Brokerage house.
+    #   b)Account number.
+    #   c)Security.
+    #   d)Current price.
+    #   e)Quantity.
+    #   f)Current value.
+    if len(csv_line_list) > 0:
+        if ((csv_line_list[0][0] == "Account Summary") and
+                (len(csv_line_list) >= 11
+                 and csv_line_list[10][0] == "Symbol"
+                 and csv_line_list[10][1] == "Last Price $"
+                 and csv_line_list[10][5] == "Qty #"
+                 and csv_line_list[10][9] == "Value $")
+                 ):
+            broker_identity = "E-Trade"
+        elif (csv_line_list[0][0] == "Account number"
+                 and csv_line_list[0][2] == "Symbol"
+                 and csv_line_list[0][4] == "Quantity"
+                 and csv_line_list[0][5] == "Last price"
+                 and csv_line_list[0][7] == "Current value"
+                 ):
+            broker_identity = "Fidelity"
+        elif (csv_line_list[0][0].startswith("Exported on:") and
+                csv_line_list[2][0].startswith("Selected account(s): ") and
+                (len(csv_line_list) >= 10
+                 and csv_line_list[9][0] == "Positions"
+                 and csv_line_list[9][1] == "Quantity"
+                 and csv_line_list[9][2] == "Price"
+                 and csv_line_list[9][3] == "Value")
+                 ):
+            broker_identity = "Merrill"
+        elif (csv_line_list[0][0].startswith("Positions for account ") and
+                (len(csv_line_list) >= 3
+                 and csv_line_list[2][0] == "Symbol"
+                 and csv_line_list[2][2] == "Qty (Quantity)"
+                 and csv_line_list[2][3] == "Price"
+                 and csv_line_list[2][6] == "Mkt Val (Market Value)")
+                 ):
+            broker_identity = "Schwab"
+        else:
+            # print(csv_line_list[0])
+            broker_identity = None
+    else:
+        broker_identity = None
+
+    # For each broker, go through and extract the information.  This should probably
+    # logically be combined into the if-else above, but trying to keep it in
+    # manageable chunks without introducing functions.
+    #
+    # The output is the following:
+    #    a)broker_identify : broker string or None.
+    #    b)account_number  : the account number, or as much as we know, or None
+    #                        if it could not be determined reliably.
+    #    c)csv_ticker_dict : dictionaries, with each dictionary containing a
+    #                        sub-dictionary.
+    #                        key                        : string, ticker
+    #                        subdictionary quantity     : float, number of shares.
+    #                        subdictionary price        : float, current price.
+    #                        subdictionary cost_basis   : float, total cost basis.
+    #                        subdictionary value_dollar : float, total value of the position.
+    #
+    print("Broker identity:", broker_identity)
+    if broker_identity == "E-Trade":
+        # Try to extract the account number.
+        account_number = csv_line_list[2][0]
+        print("Account number:", account_number)
+
+        # Grab holdings into a list.  There will be some entries corresponding
+        # to holdings that don't have a ticker symbol (CDs) and lots of entries
+        # that don't correspond to anything we have a weight for.
+        csv_ticker_dict = {}
+        line_no = 11
+        while (line_no < len(csv_line_list)
+            and len(csv_line_list[line_no]) >= 2
+            and csv_line_list[line_no][0] != ""
+            and not csv_line_list[line_no][0].startswith("CASH")
+            and not csv_line_list[line_no][0].startswith("TOTAL")
+            and not csv_line_list[line_no][1] == ""):
+
+            #print(line_no)
+            csv_ticker = csv_line_list[line_no][0]
+            #print(csv_ticker)
+            quantity = float(csv_line_list[line_no][5])
+            #print(quantity)
+            price = float(csv_line_list[line_no][1])
+            #print(price)
+            cost_basis = float(csv_line_list[line_no][6]) * quantity
+            #print(cost_basis)
+            value_dollar = float(csv_line_list[line_no][9])
+            #print(value_dollar)
+
+            dictionary_entry = {"quantity"     : quantity,
+                                "price"        : price,
+                                "cost_basis"   : cost_basis,
+                                "value_dollar" : value_dollar}
+
+            csv_ticker_dict[copy.deepcopy(csv_ticker)] = copy.deepcopy(dictionary_entry)
+            line_no += 1
+        hline()
+    elif broker_identity == "Fidelity":
+        if len(csv_line_list) >= 2:
+            account_number = csv_line_list[1][0]
+        else:
+            account_number = None
+        print("Account number:", account_number)
+
+        # Grab holdings into a list.  There will be some entries corresponding
+        # to holdings that don't have a ticker symbol (CDs) and lots of entries
+        # that don't correspond to anything we have a weight for.
+        csv_ticker_dict = {}
+        line_no = 1
+        while (line_no < len(csv_line_list)
+            and len(csv_line_list[line_no]) >= 3
+            and csv_line_list[line_no][2] != "Pending activity"
+            and not csv_line_list[line_no][0] == ""):
+
+            #print(line_no)
+            csv_ticker = csv_line_list[line_no][2]
+            #print(csv_ticker)
+            if csv_line_list[line_no][4] != "":
+                quantity = float(csv_line_list[line_no][4])
+            else:
+                quantity = 0.0
+            #print(quantity)
+            if csv_line_list[line_no][5]  not in ["", "--"]:
+                price = float(csv_line_list[line_no][5].replace("$", ""))
+            else:
+                price = 0.0
+            #print(price)
+            if csv_line_list[line_no][13]  not in ["", "--"]:
+                cost_basis = float(csv_line_list[line_no][13].replace("$", ""))
+            else:
+                cost_basis = 0.0
+            #print(cost_basis)
+            if csv_line_list[line_no][7] not in ["", "--"]:
+                value_dollar = float(csv_line_list[line_no][7].replace("$", ""))
+            else:
+                value_dollar = 0.0
+            #print(value_dollar)
+
+            dictionary_entry = {"quantity"     : quantity,
+                                "price"        : price,
+                                "cost_basis"   : cost_basis,
+                                "value_dollar" : value_dollar}
+
+            csv_ticker_dict[copy.deepcopy(csv_ticker)] = copy.deepcopy(dictionary_entry)
+            line_no += 1
+
+        hline()
+    elif broker_identity == "Merrill":
+        if len(csv_line_list) >= 3:
+            account_number = csv_line_list[2][0].replace("Selected account(s): ", "")
+        else:
+            account_number = None
+        print("Account number:", account_number)
+
+        # Grab holdings into a list.  There will be some entries corresponding
+        # to holdings that don't have a ticker symbol (CDs) and lots of entries
+        # that don't correspond to anything we have a weight for.
+        csv_ticker_dict = {}
+
+        # Skip until "Positions"
+        line_no = 0
+        while (line_no < len(csv_line_list)
+            and (len(csv_line_list[line_no]) == 0 or (len(csv_line_list[line_no]) >= 1
+            and csv_line_list[line_no][0] != "Positions"))):
+            line_no += 1
+        if line_no < len(csv_line_list):
+            line_no += 1
+
+        while (line_no < len(csv_line_list)
+            and len(csv_line_list[line_no]) >= 2
+            and csv_line_list[line_no][0] != ""
+            and csv_line_list[line_no][0] != ""
+            and csv_line_list[line_no][0] != "Total"):
+
+            #print(line_no)
+            quantity = csv_line_list[line_no][1]
+            if quantity == "" or quantity == "--" or float(quantity) == 0.0:
+                line_no += 1
+                continue
+            quantity = float(csv_line_list[line_no][1])
+            #print(quantity)
+            potential_ticker = csv_line_list[line_no][0]
+            csv_ticker = potential_ticker[0:potential_ticker.find(" ")]
+            #print(csv_ticker)
+            price = float(csv_line_list[line_no][2].replace("$", "").replace(",", ""))
+            #print(price)
+            cost_basis = csv_line_list[line_no][5]
+            if cost_basis == "" or cost_basis == "--" or float(cost_basis.replace("$", "").replace(",", "")) == 0.0:
+                line_no += 1
+                continue
+            cost_basis = float(csv_line_list[line_no][5].replace("$", "").replace(",", ""))
+            #print(cost_basis)
+            value_dollar = float(csv_line_list[line_no][2].replace("$", "").replace(",", ""))
+            dictionary_entry = {"quantity" : quantity,}
+            #print(value_dollar)
+
+            dictionary_entry = {"quantity"     : quantity,
+                                "price"        : price,
+                                "cost_basis"   : cost_basis,
+                                "value_dollar" : value_dollar}
+
+            csv_ticker_dict[copy.deepcopy(csv_ticker)] = copy.deepcopy(dictionary_entry)
+            line_no += 1
+
+        hline()
+    elif broker_identity == "Schwab":
+        account_number = csv_line_list[0][0].replace("Positions for account ", "")
+        account_number = account_number[0:account_number.find(" as of ")]
+        print("Account number:", account_number)
+
+        # Grab holdings into a list.  There will be some entries corresponding
+        # to holdings that don't have a ticker symbol (CDs) and lots of entries
+        # that don't correspond to anything we have a weight for.
+        csv_ticker_dict = {}
+        line_no = 3
+        while (line_no < len(csv_line_list)
+            and len(csv_line_list[line_no]) >= 2
+            and csv_line_list[line_no][0] != ""
+            and csv_line_list[line_no][0] != "Cash & Cash Investments"
+            and csv_line_list[line_no][0] != "Positions Total"
+            and not csv_line_list[line_no][1] == ""):
+
+            #print(line_no)
+            csv_ticker = csv_line_list[line_no][0]
+            #print(csv_ticker)
+            quantity = float(csv_line_list[line_no][2])
+            #print(quantity)
+            price = csv_line_list[line_no][3].replace("$", "").replace(",", "")
+            if price in ["N/A", "", "-", "--", "---"]:
+                line_no += 1
+                continue
+            else:
+                price = float(csv_line_list[line_no][3].replace("$", "").replace(",", ""))
+            #print(price)
+            cost_basis = csv_line_list[line_no][9].replace("$", "").replace(",", "")
+            if cost_basis in ["", "--", "N/A"]:
+                cost_basis = 0.0
+            else:
+                cost_basis = float(cost_basis)
+            #print(cost_basis)
+            value_dollar = float(csv_line_list[line_no][6].replace("$", "").replace(",", ""))
+            #print(value_dollar)
+
+            dictionary_entry = {"quantity"     : quantity,
+                                "price"        : price,
+                                "cost_basis"   : cost_basis,
+                                "value_dollar" : value_dollar}
+
+            csv_ticker_dict[copy.deepcopy(csv_ticker)] = copy.deepcopy(dictionary_entry)
+            line_no += 1
+        hline()
+    else:
+        # Couldn't identify.
+        print("Could not identify CVS file.  Skipping.")
+        hline()
+
+    # Print the ticker dictionary
+    print("Raw unsorted data collected from CSV (CD and mutual fund cost bases may be incorrect):\n")
+    print("Num Ticker Quantity    Price     Value     Cost Basis")
+    print("--- ------ ----------- --------- --------- ----------")
+    index = 1
+    for dict_entry_key, dict_entry_val in csv_ticker_dict.items():
+        print(f"{index:>3}", end="")
+        print(f" {dict_entry_key:>6}", end="")
+        print(f" {dict_entry_val["quantity"]:11.4f}", end="")
+        print(f" {dict_entry_val["price"]:9.2f}", end="")
+        print(f" {dict_entry_val["value_dollar"]:9.2f}", end="")
+        print(f" {dict_entry_val["cost_basis"]:10.2f}", end="")
+        print()
+        index += 1
+    hline()
+
+    # Delete dictionary entries that don't correspond to ticker we
+    # care about.
+    print("Deleting symbols not part of ideal portfolio from working set:\n")
+    csv_ticker_dict_copy = copy.deepcopy(csv_ticker_dict)
+    for dict_entry_key in csv_ticker_dict_copy:
+        if dict_entry_key not in weighting:
+            print(f"Deleting \"{dict_entry_key}\" from working set.")
+            csv_ticker_dict.pop(dict_entry_key)
+    print("Rows remaining:", len(csv_ticker_dict))
+    hline()
+
+    # Print the unsorted rows.
+    print("Unsorted working set with investments not part of ideal portfolio deleted:\n")
+    print("Num Ticker Quantity    Price     Value     Cost Basis")
+    print("--- ------ ----------- --------- --------- ----------")
+    index = 1
+    for dict_entry_key, dict_entry_val in csv_ticker_dict.items():
+        print(f"{index:>3}", end="")
+        print(f" {dict_entry_key:>6}", end="")
+        print(f" {dict_entry_val["quantity"]:11.4f}", end="")
+        print(f" {dict_entry_val["price"]:9.2f}", end="")
+        print(f" {dict_entry_val["value_dollar"]:9.2f}", end="")
+        print(f" {dict_entry_val["cost_basis"]:10.2f}", end="")
+        print()
+        index += 1
+    hline()
+
+    # Sort the dictionary.
+    csv_ticker_dict = dict(sorted(csv_ticker_dict.items()))
+
+    # Print the sorted rows.
+    print("Sorted working set with investments not part of ideal portfolio deleted:\n")
+    print("Num Ticker Quantity    Price     Value     Cost Basis")
+    print("--- ------ ----------- --------- --------- ----------")
+    index = 1
+    for dict_entry_key, dict_entry_val in csv_ticker_dict.items():
+        print(f"{index:>3}", end="")
+        print(f" {dict_entry_key:>6}", end="")
+        print(f" {dict_entry_val["quantity"]:11.4f}", end="")
+        print(f" {dict_entry_val["price"]:9.2f}", end="")
+        print(f" {dict_entry_val["value_dollar"]:9.2f}", end="")
+        print(f" {dict_entry_val["cost_basis"]:10.2f}", end="")
+        print()
+        index += 1
+    hline()
+
+    # Total up the portfolio total value and cost basis for securities we care
+    # about.
+    portfolio_value_total = 0.0
+    portfolio_cost_basis_total = 0.0
+    for dict_entry_key, dict_entry_val in csv_ticker_dict.items():
+        portfolio_value_total += dict_entry_val["value_dollar"]
+        portfolio_cost_basis_total += dict_entry_val["cost_basis"]
+    print(f"Ideal portfolio value total      : {portfolio_value_total:10.2f}")
+    print(f"Ideal portfolio cost basis total : {portfolio_cost_basis_total:10.2f}")
+    hline()
+
+    # Form a new dictionary, augmented with the following fields:
+    #    a)Ideal value.
+    #    b)Ideal cost basis.
+    #    c)Value delta.
+    #    d)Cost basis delta.
+    # However, we also need to consider the possibility that a security is mentioned
+    # in the strategy but isn't present at all in the portfolio.  We need to add
+    # entries there.
+    csv_ticker_dict_augmented = copy.deepcopy(csv_ticker_dict)
+
+    print("Adding equities part of ideal portfolio but not in CSV data to working set:\n")
+    if len(csv_ticker_dict_augmented) > 0:  #Only do this if at least 1 portfolio position
+        for weight in weighting:
+            if weight not in csv_ticker_dict_augmented:
+                print(f"Adding {weight}.")
+                dict_to_add = copy.deepcopy({"quantity" : 0.0, "price" : 0.0, "value_dollar" : 0.0, "cost_basis" : 0.0})
+                csv_ticker_dict_augmented[weight] = dict_to_add
+    hline()
+
+    #Re-sort the dictionary.
+    csv_ticker_dict_augmented = dict(sorted(csv_ticker_dict_augmented.items()))
+
+    for dict_entry_key, dict_entry_val in csv_ticker_dict_augmented.items():
+        csv_ticker_dict_augmented[dict_entry_key]["ideal_value"] = \
+            portfolio_value_total * weighting[dict_entry_key]
+        csv_ticker_dict_augmented[dict_entry_key]["ideal_cost_basis"] = \
+            portfolio_cost_basis_total * weighting[dict_entry_key]
+        csv_ticker_dict_augmented[dict_entry_key]["value_delta"] = \
+            csv_ticker_dict_augmented[dict_entry_key]["value_dollar"] - \
+                csv_ticker_dict_augmented[dict_entry_key]["ideal_value"]
+        csv_ticker_dict_augmented[dict_entry_key]["cost_basis_delta"] = \
+            csv_ticker_dict_augmented[dict_entry_key]["cost_basis"] - \
+                csv_ticker_dict_augmented[dict_entry_key]["ideal_cost_basis"]
+
+    # Print the new dictionary.  This should be sorted by ticker symbol.
+    print("Ticker-sorted working set with value and cost basis actual, ideal, and delta:\n")
+    print("Num Ticker Value Delta Value Actual Value Ideal Cost Basis Delta Cost Basis Actual Cost Basis Ideal")
+    print("--- ------ ----------- ------------ ----------- ---------------- ----------------- ----------------")
+    index = 1
+    for dict_entry_key, dict_entry_val in csv_ticker_dict_augmented.items():
+        print(f"{index:>3}", end="")
+        print(f" {dict_entry_key:>6}", end="")
+        print(f" {dict_entry_val["value_delta"]:11.2f}", end="")
+        print(f" {dict_entry_val["value_dollar"]:12.2f}", end="")
+        print(f" {dict_entry_val["ideal_value"]:11.2f}", end="")
+        print(f" {dict_entry_val["cost_basis_delta"]:16.2f}", end="")
+        print(f" {dict_entry_val["cost_basis"]:17.2f}", end="")
+        print(f" {dict_entry_val["ideal_cost_basis"]:16.2f}", end="")
+        print()
+        index += 1
+    hline()
+
+    # Calculate and print the most necessary symbols by value and cost basis.
+    print(f"For account \"{account_number}\" from \"{filename}\":")
+
+    first_time = True
+    local_min = 0.0
+    local_min_ticker = None
+    for dict_entry_key, dict_entry_val in csv_ticker_dict_augmented.items():
+        if first_time:
+            local_min = dict_entry_val["value_delta"]
+            local_min_ticker = dict_entry_key
+            first_time = False
+        if dict_entry_val["value_delta"] < local_min:
+            local_min = dict_entry_val["value_delta"]
+            local_min_ticker = dict_entry_key
+    print(f"    {local_min_ticker} should be purchased by value (${-local_min:.2f} lagging).")
+
+    first_time = True
+    local_min = 0.0
+    local_min_ticker = None
+    for dict_entry_key, dict_entry_val in csv_ticker_dict_augmented.items():
+        if first_time:
+            local_min = dict_entry_val["cost_basis_delta"]
+            local_min_ticker = dict_entry_key
+            first_time = False
+        if dict_entry_val["cost_basis_delta"] < local_min:
+            local_min = dict_entry_val["cost_basis_delta"]
+            local_min_ticker = dict_entry_key
+    print(f"    {local_min_ticker} should be purchased by cost basis (${-local_min:.2f} lagging).")
 
     hline()
+
+    # Nuke data to prevent trouble on next loop iteration.
+    csv_ticker_dict = {}
+    csv_ticker_dict_copy = {}
+    csv_ticker_dict_augmented = {}
+    portfolio_value_total = 0.0
+    portfolio_cost_basis_total = 0.0
+    account_number = None
+
+        #print(type(dict_entry))
+#        print(dict_entry."quantity")
+    #pprint.pprint(csv_ticker_dict)
+#    hline()
