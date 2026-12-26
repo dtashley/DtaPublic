@@ -162,7 +162,7 @@ investment_strategy = [
                           {
                               "description" : "Information Technology Sector",
                               "weight"      : 1.0,
-                              "equities"    : ["VGT", "XLK", "IYW"]
+                              "equities"    : ["VGT", "FTEC"]
                           },
                           {
                               "description" : "Insurance Sector",
@@ -187,7 +187,7 @@ investment_strategy = [
                           {
                               "description" : "Technology Sector",
                               "weight"      : 1.0,
-                              "equities"    : ["VGT", "XLK"]
+                              "equities"    : ["XLK", "IYW"]
                           },
                           {
                               "description" : "Utilities Sector",
@@ -203,11 +203,33 @@ k_line_len = 80
 def hline():
     print("-" * k_line_len)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
-
 # Main script.
+hline()
+print("Execution begins.")
+hline()
+
+# Check for duplicates in the strategy list.  Duplicates are not always problematic,
+# but they should be identified in case they are significant.
+print("Checking for duplicate equities in investmment strategy table.")
+duplicate_check_dictionary = {}
+n_duplicates_found = 0
+duplicate_check_index = 0
+for minidict in investment_strategy:
+    equities_list = minidict["equities"]
+    equities_list_len = float(len(equities_list))
+    for equity in equities_list:
+        if equity in duplicate_check_dictionary:
+            print(f"Duplicate {equity} at investment_strategy[{duplicate_check_index}], first occurrence at investment_strategy[{duplicate_check_dictionary[equity]}].")
+            n_duplicates_found += 1
+        else:
+            duplicate_check_dictionary[equity] = duplicate_check_index
+    duplicate_check_index += 1
+if n_duplicates_found == 0:
+    print("No duplicate equities found.")
+elif n_duplicates_found == 1:
+    print(f"Found {n_duplicates_found} duplicate equity.")
+else:
+    print(f"Found {n_duplicates_found} duplicate equities.")
 hline()
 
 # Assign weights to each equity.  A given equity may appear in more than one list.
@@ -627,7 +649,7 @@ for filename in csv_file_list:
     csv_ticker_dict_augmented = copy.deepcopy(csv_ticker_dict)
 
     print("Adding equities part of ideal portfolio but not in CSV data to working set:\n")
-    if len(csv_ticker_dict_augmented) > 0:  #Only do this if at least 1 portfolio position
+    if len(csv_ticker_dict_augmented) >= 0:  #Only do this if at least 1 portfolio position
         for weight in weighting:
             if weight not in csv_ticker_dict_augmented:
                 print(f"Adding {weight}.")
@@ -651,7 +673,7 @@ for filename in csv_file_list:
                 csv_ticker_dict_augmented[dict_entry_key]["ideal_cost_basis"]
 
     # Print the new dictionary.  This should be sorted by ticker symbol.
-    print("Ticker-sorted working set with value and cost basis actual, ideal, and delta:\n")
+    print("Sorted working set with value and cost basis (actual, ideal, and delta):\n")
     print("Num Ticker Value Delta Value Actual Value Ideal Cost Basis Delta Cost Basis Actual Cost Basis Ideal")
     print("--- ------ ----------- ------------ ----------- ---------------- ----------------- ----------------")
     index = 1
@@ -669,7 +691,7 @@ for filename in csv_file_list:
     hline()
 
     # Calculate and print the most necessary symbols by value and cost basis.
-    print(f"For account \"{account_number}\" from \"{filename}\":")
+    print(f"For {broker_identity} account \"{account_number}\" described in\n\"{filename}\":")
 
     first_time = True
     local_min = 0.0
@@ -707,7 +729,5 @@ for filename in csv_file_list:
     portfolio_cost_basis_total = 0.0
     account_number = None
 
-        #print(type(dict_entry))
-#        print(dict_entry."quantity")
-    #pprint.pprint(csv_ticker_dict)
-#    hline()
+    print("Execution ends.")
+    hline()
