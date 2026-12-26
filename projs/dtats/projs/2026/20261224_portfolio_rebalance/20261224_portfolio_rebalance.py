@@ -210,7 +210,7 @@ hline()
 
 # Check for duplicates in the strategy list.  Duplicates are not always problematic,
 # but they should be identified in case they are significant.
-print("Checking for duplicate equities in investmment strategy table.")
+print("Checking for duplicate equities in investment strategy table.")
 duplicate_check_dictionary = {}
 n_duplicates_found = 0
 duplicate_check_index = 0
