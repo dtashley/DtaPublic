@@ -260,13 +260,16 @@ for weight in weighting:
 weighting = dict(sorted(weighting.items()))
 
 # Print the list of weights.
-print("Equity weights of the ideal portfolio as embedded into this Python script:\n")
+print("Equity weights of the ideal portfolio embedded into this Python script,\nsorted by ticker:\n")
 print("Number     Ticker  Weight")
 print("---------  ------  ---------")
+total = 0.0
 idx = 1
 for weight in weighting:
     print(f"{idx:3} / {len(weighting):3}  {weight:<6s}  {weighting[weight] * 100:8.4f}%")
+    total += weighting[weight]
     idx += 1
+print(f"Total:             {total * 100:8.4f}%")
 hline()
 
 # Announce the current working directory.
@@ -571,7 +574,8 @@ for filename in csv_file_list:
         hline()
 
     # Print the ticker dictionary
-    print("Raw unsorted data collected from CSV (CD and mutual fund cost bases may be incorrect):\n")
+    print("Raw unsorted data collected from CSV (CD and mutual fund cost bases may be")
+    print("incorrect). This is the starting working set.\n")
     print("Num Ticker Quantity    Price     Value     Cost Basis")
     print("--- ------ ----------- --------- --------- ----------")
     index = 1
@@ -588,7 +592,7 @@ for filename in csv_file_list:
 
     # Delete dictionary entries that don't correspond to ticker we
     # care about.
-    print("Deleting symbols not part of ideal portfolio from working set:\n")
+    print("Deleting equities not part of ideal portfolio from the working set:\n")
     csv_ticker_dict_copy = copy.deepcopy(csv_ticker_dict)
     for dict_entry_key in csv_ticker_dict_copy:
         if dict_entry_key not in weighting:
@@ -598,7 +602,7 @@ for filename in csv_file_list:
     hline()
 
     # Print the unsorted rows.
-    print("Unsorted working set with investments not part of ideal portfolio deleted:\n")
+    print("Working set, unsorted, with equities not part of ideal portfolio deleted:\n")
     print("Num Ticker Quantity    Price     Value     Cost Basis")
     print("--- ------ ----------- --------- --------- ----------")
     index = 1
@@ -617,7 +621,7 @@ for filename in csv_file_list:
     csv_ticker_dict = dict(sorted(csv_ticker_dict.items()))
 
     # Print the sorted rows.
-    print("Sorted working set with investments not part of ideal portfolio deleted:\n")
+    print("Working set, sorted by ticker, with equities not part of ideal portfolio\ndeleted:\n")
     print("Num Ticker Quantity    Price     Value     Cost Basis")
     print("--- ------ ----------- --------- --------- ----------")
     index = 1
@@ -653,7 +657,7 @@ for filename in csv_file_list:
     # entries there.
     csv_ticker_dict_augmented = copy.deepcopy(csv_ticker_dict)
 
-    print("Adding equities part of ideal portfolio but not in CSV data to working set:\n")
+    print("Adding equities part of ideal portfolio but not already in working set\nto working set:\n")
     if len(csv_ticker_dict_augmented) >= 0:  #Only do this if at least 1 portfolio position
         for weight in weighting:
             if weight not in csv_ticker_dict_augmented:
@@ -677,12 +681,61 @@ for filename in csv_file_list:
             csv_ticker_dict_augmented[dict_entry_key]["cost_basis"] - \
                 csv_ticker_dict_augmented[dict_entry_key]["ideal_cost_basis"]
 
+
     # Print the new dictionary.  This should be sorted by ticker symbol.
-    print("Sorted working set with value and cost basis (actual, ideal, and delta):\n")
+    print("Working set, sorted by ticker, with value and cost basis (actual, ideal,\nand delta):\n")
     print("Num Ticker Value Delta Value Actual Value Ideal Cost Basis Delta Cost Basis Actual Cost Basis Ideal")
     print("--- ------ ----------- ------------ ----------- ---------------- ----------------- ----------------")
     index = 1
     for dict_entry_key, dict_entry_val in csv_ticker_dict_augmented.items():
+        print(f"{index:>3}", end="")
+        print(f" {dict_entry_key:>6}", end="")
+        print(f" {dict_entry_val["value_delta"]:11.2f}", end="")
+        print(f" {dict_entry_val["value_dollar"]:12.2f}", end="")
+        print(f" {dict_entry_val["ideal_value"]:11.2f}", end="")
+        print(f" {dict_entry_val["cost_basis_delta"]:16.2f}", end="")
+        print(f" {dict_entry_val["cost_basis"]:17.2f}", end="")
+        print(f" {dict_entry_val["ideal_cost_basis"]:16.2f}", end="")
+        print()
+        index += 1
+    hline()
+
+    # Sort the working set by Value Delta, ascending, and emit.  This will give the ability
+    # to identify the most needy equities, by value, for potential purchase.  Although the
+    # script does identify the minimums separately, the minimum might not be chosen for
+    # purchase, so it is useful to have a sorted list.
+    ws_sorted_by_value_delta_ascending = copy.deepcopy(csv_ticker_dict_augmented)
+    ws_sorted_by_value_delta_ascending = dict(sorted(ws_sorted_by_value_delta_ascending.items(),
+                                              key=lambda item: item[1]["value_delta"]))
+    print("Working set, sorted by \"Value Delta\", with value and cost basis (actual, ideal,\nand delta):\n")
+    print("Num Ticker Value Delta Value Actual Value Ideal Cost Basis Delta Cost Basis Actual Cost Basis Ideal")
+    print("--- ------ ----------- ------------ ----------- ---------------- ----------------- ----------------")
+    index = 1
+    for dict_entry_key, dict_entry_val in ws_sorted_by_value_delta_ascending.items():
+        print(f"{index:>3}", end="")
+        print(f" {dict_entry_key:>6}", end="")
+        print(f" {dict_entry_val["value_delta"]:11.2f}", end="")
+        print(f" {dict_entry_val["value_dollar"]:12.2f}", end="")
+        print(f" {dict_entry_val["ideal_value"]:11.2f}", end="")
+        print(f" {dict_entry_val["cost_basis_delta"]:16.2f}", end="")
+        print(f" {dict_entry_val["cost_basis"]:17.2f}", end="")
+        print(f" {dict_entry_val["ideal_cost_basis"]:16.2f}", end="")
+        print()
+        index += 1
+    hline()
+
+    # Sort the working set by Cost Basis Delta, ascending, and emit.  This will give the ability
+    # to identify the most needy equities, by cost basis, for potential purchase.  Although the
+    # script does identify the minimums separately, the minimum might not be chosen for
+    # purchase, so it is useful to have a sorted list.
+    ws_sorted_by_cost_basis_delta_ascending = copy.deepcopy(csv_ticker_dict_augmented)
+    ws_sorted_by_cost_basis_delta_ascending = dict(sorted(ws_sorted_by_cost_basis_delta_ascending.items(),
+                                                   key=lambda item: item[1]["cost_basis_delta"]))
+    print("Working set, sorted by \"Cost Basis Delta\", with value and cost basis (actual,\nideal, and delta):\n")
+    print("Num Ticker Value Delta Value Actual Value Ideal Cost Basis Delta Cost Basis Actual Cost Basis Ideal")
+    print("--- ------ ----------- ------------ ----------- ---------------- ----------------- ----------------")
+    index = 1
+    for dict_entry_key, dict_entry_val in ws_sorted_by_cost_basis_delta_ascending.items():
         print(f"{index:>3}", end="")
         print(f" {dict_entry_key:>6}", end="")
         print(f" {dict_entry_val["value_delta"]:11.2f}", end="")
@@ -733,6 +786,8 @@ for filename in csv_file_list:
     portfolio_value_total = 0.0
     portfolio_cost_basis_total = 0.0
     account_number = None
+    ws_sorted_by_value_delta_ascending = {}
+    ws_sorted_by_cost_basis_delta_ascending = {}
 
 print("Execution ends.")
 hline()
