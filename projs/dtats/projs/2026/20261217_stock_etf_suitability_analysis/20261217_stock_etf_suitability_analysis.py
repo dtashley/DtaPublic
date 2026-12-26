@@ -312,11 +312,23 @@ stocks_etfs_funds =  \
                 'category':    'Growth::Small-Cap'
             },
             {
+                'symbol':      'ISCG',
+                'description': 'iShares Morningstar Small-Cap Growth ETF',
+                'remarks':     '',
+                'category':    'Growth::Small-Cap'
+            },
+            {
                 'symbol':      'VBK',
                 'description': 'Vanguard Morningstar Small-Cap Growth ETF',
                 'remarks':     'Seeks to track performance of CRSP US Small Cap GrowthIndex. Recommend '
                                'limited purchases due to limited appreciation and yield.',
                 'category':    'Growth::Small-Cap'
+            },
+            {
+                'symbol':      'IJK',
+                'description': 'iShares S&P Mid-Cap 400 Growth ETF',
+                'remarks':     '',
+                'category':    'Growth::Mid-Cap'
             },
             {
                 'symbol':      'VOT',
@@ -786,6 +798,12 @@ stocks_etfs_funds =  \
                 'category':    'Sector::Financial'
             },
             {
+                'symbol':      'IYF',
+                'description': 'iShares US Financials ETF',
+                'remarks':     '',
+                'category':    'Sector::Financial'
+            },
+            {
                 'symbol':      'RSPF',
                 'description': 'Invesco S&P 500 Equal Weight Financials ETF',
                 'remarks':     'Seeks to track the S&P 500 Equal Weight Financials Index.',
@@ -845,6 +863,12 @@ stocks_etfs_funds =  \
             {
                 'symbol':      'FTEC',
                 'description': 'Fidelity MSCI Information Technology Index ETF',
+                'remarks':     '',
+                'category':    'Sector::Information Technology'
+            },
+            {
+                'symbol':      'VGT',
+                'description': 'Vanguard Information Technology ETF',
                 'remarks':     '',
                 'category':    'Sector::Information Technology'
             },
@@ -1137,7 +1161,7 @@ stocks_etfs_funds =  \
                 'symbol':      'VOE',
                 'description': 'Vanguard Morningstar Mid-Cap Value ETF',
                 'remarks':     '',
-                'category':    'Value::Small Cap'
+                'category':    'Value::Mid Cap'
             },
             {
                 'symbol':      'FELV',
@@ -1167,6 +1191,12 @@ stocks_etfs_funds =  \
                 'symbol':      'SWLVX',
                 'description': 'Schwab U.S. Large-Cap Value Index',
                 'remarks':     'Seeks to track the Russell 1000 Value Index.',
+                'category':    'Value::Large Cap'
+            },
+            {
+                'symbol':      'VTV',
+                'description': 'Vanguard Morningstar Value ETF',
+                'remarks':     '',
                 'category':    'Value::Large Cap'
             }
         ]

@@ -61,7 +61,7 @@ investment_strategy = [
                           },
                           {
                               "description" : "NASDAQ-100 Index",
-                              "weight"      : 5.0,
+                              "weight"      : 4.0,
                               "equities"    : ["QQQ", "QQQM", "IQQ"]
                           },
                           {
@@ -102,7 +102,7 @@ investment_strategy = [
                           {
                               "description" : "Small Cap Index",
                               "weight"      : 1.0,
-                              "equities"    : ["IJR", "VB", "SCHA"]
+                              "equities"    : ["IJR", "FESM", "SCHA"]
                           },
                           {
                               "description" : "Small Cap Growth",
@@ -155,6 +155,11 @@ investment_strategy = [
                               "equities"    : ["XLF", "VFH", "IYF", "FNCL"]
                           },
                           {
+                              "description" : "Health Care Sector",
+                              "weight"      : 1.0,
+                              "equities"    : ["FHLC", "VHT"]
+                          },
+                          {
                               "description" : "Industrial Sector",
                               "weight"      : 1.0,
                               "equities"    : ["XLI", "VIS", "FIDU"]
@@ -192,7 +197,7 @@ investment_strategy = [
                           {
                               "description" : "Utilities Sector",
                               "weight"      : 2.0,
-                              "equities"    : ["XLU", "FUTY", "IDU"]
+                              "equities"    : ["VPU", "FUTY", "IDU"]
                           }
                      ]
 
@@ -729,5 +734,5 @@ for filename in csv_file_list:
     portfolio_cost_basis_total = 0.0
     account_number = None
 
-    print("Execution ends.")
-    hline()
+print("Execution ends.")
+hline()
