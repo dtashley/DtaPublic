@@ -97,7 +97,7 @@ investment_strategy = [
                           {
                               "description" : "Broad Market",
                               "weight"      : 1.0,
-                              "equities"    : ["FNDB"]
+                              "equities"    : ["FNDB", "SCHB"]
                           },
                           {
                               "description" : "Small Cap Index",
